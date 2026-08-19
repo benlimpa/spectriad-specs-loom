@@ -1,0 +1,85 @@
+// Generator for input statement DS_I2 (composed over spec/base.pg).
+//
+// DS_I2 restates docs/spec-compiler-part-2-scf.md, "Transformation
+// Algebra": "Each transform proves its own preconditions from derived
+// views." Together with "parallel/vector replication requires
+// independence or an explicit reduction strategy" that only bites when
+// the precondition is sometimes FALSE, so this population deliberately
+// spans both sides of it:
+//   c_independent      iterations are independent (uplift precondition
+//                      holds)
+//   c_flow_recurrence  A[i] is written from A[i-1] -- a true
+//                      cross-iteration dependence
+//   c_anti_dependence  A[i-1] is overwritten with a value read from
+//                      A[i] -- a cross-iteration anti dependence
+//   c_invariant_target every iteration reads and rewrites the SAME
+//                      loop-invariant cell -- a cross-iteration output
+//                      dependence with no combining action in the IR
+//   c_nested_inner_dep a two-deep nest whose OUTER loop is independent
+//                      (each row is a disjoint slice) and whose INNER
+//                      loop carries the recurrence -- the case where
+//                      "the loop's iterations" has to be read per loop,
+//                      not per module
+// The dependent shapes start at %c1 (or index a constant cell), so every
+// access stays inside the declared memref extent.
+start: {new EXT = random.choice(['8', '16', '32'])} candidate;
+
+candidate: c_independent | c_flow_recurrence | c_anti_dependence | c_invariant_target | c_nested_inner_dep;
+
+c_independent:
+  'func.func @cand_independent(%A: memref<' [EXT] 'xf32>, %B: memref<' [EXT] 'xf32>) {\n'
+  index_consts
+  '  scf.for %i = %c0 to %cN step %c1 {\n'
+  '    %v = memref.load %A[%i] : memref<' [EXT] 'xf32>\n'
+  '    %w = ' pure_f32 ' %v, %v : f32\n'
+  '    memref.store %w, %B[%i] : memref<' [EXT] 'xf32>\n'
+  '  }\n'
+  ret_void;
+
+c_flow_recurrence:
+  'func.func @cand_flow_recurrence(%A: memref<' [EXT] 'xf32>) {\n'
+  index_consts
+  '  scf.for %i = %c1 to %cN step %c1 {\n'
+  '    %im1 = arith.subi %i, %c1 : index\n'
+  '    %p = memref.load %A[%im1] : memref<' [EXT] 'xf32>\n'
+  '    %v = memref.load %A[%i] : memref<' [EXT] 'xf32>\n'
+  '    %s = ' pure_f32 ' %p, %v : f32\n'
+  '    memref.store %s, %A[%i] : memref<' [EXT] 'xf32>\n'
+  '  }\n'
+  ret_void;
+
+c_anti_dependence:
+  'func.func @cand_anti_dependence(%A: memref<' [EXT] 'xf32>) {\n'
+  index_consts
+  '  scf.for %i = %c1 to %cN step %c1 {\n'
+  '    %im1 = arith.subi %i, %c1 : index\n'
+  '    %v = memref.load %A[%i] : memref<' [EXT] 'xf32>\n'
+  '    %w = ' pure_f32 ' %v, %v : f32\n'
+  '    memref.store %w, %A[%im1] : memref<' [EXT] 'xf32>\n'
+  '  }\n'
+  ret_void;
+
+c_nested_inner_dep:
+  'func.func @cand_nested_inner_dep(%A: memref<' [EXT] 'x' [EXT] 'xf32>) {\n'
+  index_consts
+  '  scf.for %i = %c0 to %cN step %c1 {\n'
+  '    scf.for %j = %c1 to %cN step %c1 {\n'
+  '      %jm1 = arith.subi %j, %c1 : index\n'
+  '      %p = memref.load %A[%i, %jm1] : memref<' [EXT] 'x' [EXT] 'xf32>\n'
+  '      %v = memref.load %A[%i, %j] : memref<' [EXT] 'x' [EXT] 'xf32>\n'
+  '      %s = ' pure_f32 ' %p, %v : f32\n'
+  '      memref.store %s, %A[%i, %j] : memref<' [EXT] 'x' [EXT] 'xf32>\n'
+  '    }\n'
+  '  }\n'
+  ret_void;
+
+c_invariant_target:
+  'func.func @cand_invariant_target(%A: memref<' [EXT] 'xf32>, %B: memref<' [EXT] 'xf32>) {\n'
+  index_consts
+  '  scf.for %i = %c0 to %cN step %c1 {\n'
+  '    %v = memref.load %B[%i] : memref<' [EXT] 'xf32>\n'
+  '    %a = memref.load %A[%c0] : memref<' [EXT] 'xf32>\n'
+  '    %s = ' pure_f32 ' %a, %v : f32\n'
+  '    memref.store %s, %A[%c0] : memref<' [EXT] 'xf32>\n'
+  '  }\n'
+  ret_void;

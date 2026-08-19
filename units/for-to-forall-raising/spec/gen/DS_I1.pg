@@ -1,0 +1,45 @@
+// Generator for input statement DS_I1 (composed over spec/base.pg).
+//
+// DS_I1 restates docs/spec-compiler-part-2-scf.md, "Mechanical Raising":
+//   "`func.func` is a callable and ABI unit, not a core assignment;"
+// so the population is one plain func.func over func/arith/memref/scf
+// carrying serial scf.for loops over memref buffers, committing no
+// ownership or acceleration choice of its own. Three shapes of the same
+// commitment-free candidate: one buffer read and one written, two read
+// and one written, and a two-deep nest over a 2-D buffer.
+start: {new EXT = random.choice(['8', '16', '32'])} candidate;
+
+candidate: c_elementwise | c_two_buffer | c_nested;
+
+c_elementwise:
+  'func.func @cand_elementwise(%A: memref<' [EXT] 'xf32>, %B: memref<' [EXT] 'xf32>) {\n'
+  index_consts
+  '  scf.for %i = %c0 to %cN step %c1 {\n'
+  '    %v = memref.load %A[%i] : memref<' [EXT] 'xf32>\n'
+  '    %w = ' pure_f32 ' %v, %v : f32\n'
+  '    memref.store %w, %B[%i] : memref<' [EXT] 'xf32>\n'
+  '  }\n'
+  ret_void;
+
+c_two_buffer:
+  'func.func @cand_two_buffer(%A: memref<' [EXT] 'xf32>, %B: memref<' [EXT] 'xf32>, %C: memref<' [EXT] 'xf32>) {\n'
+  index_consts
+  '  scf.for %i = %c0 to %cN step %c1 {\n'
+  '    %a = memref.load %A[%i] : memref<' [EXT] 'xf32>\n'
+  '    %b = memref.load %B[%i] : memref<' [EXT] 'xf32>\n'
+  '    %w = ' pure_f32 ' %a, %b : f32\n'
+  '    memref.store %w, %C[%i] : memref<' [EXT] 'xf32>\n'
+  '  }\n'
+  ret_void;
+
+c_nested:
+  'func.func @cand_nested(%A: memref<' [EXT] 'x' [EXT] 'xf32>, %B: memref<' [EXT] 'x' [EXT] 'xf32>) {\n'
+  index_consts
+  '  scf.for %i = %c0 to %cN step %c1 {\n'
+  '    scf.for %j = %c0 to %cN step %c1 {\n'
+  '      %v = memref.load %A[%i, %j] : memref<' [EXT] 'x' [EXT] 'xf32>\n'
+  '      %w = ' pure_f32 ' %v, %v : f32\n'
+  '      memref.store %w, %B[%i, %j] : memref<' [EXT] 'x' [EXT] 'xf32>\n'
+  '    }\n'
+  '  }\n'
+  ret_void;

@@ -1,0 +1,107 @@
+{
+  "frozen_at": 1787133934.1254177,
+  "intent_sha256": "2a839ca2b20997737f77fe63e6a62e7fa4e02e2e8309af153b4814282843e6c9",
+  "schema": 2,
+  "source": "docs",
+  "source_file": "sources/docs.md",
+  "source_sha256": "f8f04e8f44d165efadd23c5d012f5ebf1bb5d2c9aa0c8cde17b0a8fdd88b20cf",
+  "statements": [
+    {
+      "id": "DS_I1",
+      "path": "docs/spec-compiler-part-2-scf.md",
+      "quantifier": "for every generated module",
+      "side": "input",
+      "source_quote": "`func.func` is a callable and ABI unit, not a core assignment;",
+      "text": "the input is one Structured Program Candidate in SCF form - a single func.func drawn from func, arith, memref and scf, carrying serial scf.for loops over memref buffers - and it commits no ownership or acceleration choice of its own, because at this stage a func.func is a callable and ABI unit and nothing more"
+    },
+    {
+      "id": "DS_I2",
+      "path": "docs/spec-compiler-part-2-scf.md",
+      "quantifier": "for every generated module",
+      "side": "input",
+      "source_quote": "Each transform proves its own preconditions from derived views.",
+      "text": "the candidate population spans loops whose iterations are independent and loops that carry a cross-iteration memory dependence - a cell written at one iteration's index and read at another, a cell read at one index and overwritten at another, and a loop-invariant cell rewritten by every iteration - so the independence precondition of a parallel replication is false on part of the population and has to be proved from a derived view rather than assumed"
+    },
+    {
+      "id": "DS_I3",
+      "path": "docs/spec-compiler-part-2-scf.md",
+      "quantifier": "for every generated module",
+      "side": "input",
+      "source_quote": "The Structured Program Candidate lineage is the sole owner of schedule, loop, vector, parallel, reduction, fixed logical-domain width `P[]`, aggregation materialization, and execution ownership choices.",
+      "text": "the candidate population carries aggregation forms - scf.for loops with loop-carried iter_args accumulating one or two results, over float and integer accumulators, including a nest whose outer loop is independent and whose inner loop is the reduction - so that the reduction and aggregation-materialization choices the document reserves to the Structured Program Candidate lineage are actually present in the input"
+    },
+    {
+      "id": "DS_I4",
+      "path": "docs/spec-compiler-part-3-dfg.md",
+      "quantifier": "for every generated module",
+      "side": "input",
+      "source_quote": "A dynamic domain, mapping attribute, shared output, result, combining action, or failed legality re-proof causes atomic failure before canonical graph publication.",
+      "text": "the candidate population spans loop domains of both kinds the document distinguishes - a compile-time fixed extent given by an index constant and a dynamic extent given by a function argument - crossed with a non-zero lower bound and a non-unit step, so the domain a forall would have to carry is not always an already normalized zero-to-constant-by-one one"
+    },
+    {
+      "id": "DS_O1",
+      "path": "docs/spec-compiler-part-3-dfg.md",
+      "quantifier": "for every observed pair",
+      "side": "output",
+      "source_quote": "For this boundary, an accepted effect-form forall has no `shared_outs`, no op results, and an empty `scf.forall.in_parallel` terminator.",
+      "text": "every scf.forall in the observed output is in accepted effect form - it has no op results and no shared_outs, and its scf.forall.in_parallel terminator is empty - so its result is represented only by the explicit side effects in its body; a pair whose output carries no scf.forall satisfies this vacuously"
+    },
+    {
+      "id": "DS_O2",
+      "path": "docs/spec-compiler-part-1-source.md",
+      "quantifier": "for every observed pair",
+      "side": "output",
+      "source_quote": "They do not cause the mechanical raising pipeline to convert `scf.for` to `scf.forall` or construct mapping attributes.",
+      "text": "the pass constructs no mapping attribute - no operation in the observed output carries one - because a mapping attribute is a committed ownership fact and the document withholds it from this stage even when a loop is marked parallel by a source hint"
+    },
+    {
+      "id": "DS_O3",
+      "path": "docs/spec-compiler-part-2-scf.md",
+      "quantifier": "for every observed pair whose input carries a cross-iteration dependence",
+      "side": "output",
+      "source_quote": "Interchange preserves dependence direction; parallel/vector replication requires independence or an explicit reduction strategy; jam requires fusible domain, control, effects, and memory order.",
+      "text": "an scf.for becomes an scf.forall only when the replication that entails is legal - the loop's iterations are independent in the input, or the output materializes an explicit reduction strategy as a combining action; a candidate that carries a cross-iteration memory dependence and gains no combining action is not uplifted"
+    },
+    {
+      "id": "DS_O4",
+      "path": "docs/spec-compiler-part-2-scf.md",
+      "quantifier": "for every observed pair whose input carries a loop-carried aggregation",
+      "side": "output",
+      "source_quote": "A residual unsupported or unmaterialized aggregation or reduction form makes Sn non-finalizable; Part 3 neither drops it nor selects a fallback.",
+      "text": "no loop-carried aggregation is dropped or given a fallback - the observed output carries exactly one result-producing structured loop, or one forall with a non-empty combining terminator, for every result-producing scf.for of the input"
+    },
+    {
+      "id": "DS_O5",
+      "path": "docs/spec-compiler-part-2-scf.md",
+      "quantifier": "for every observed pair",
+      "side": "output",
+      "source_quote": "a recovered serial loop remains serial until a typed decision transforms it;",
+      "text": "every serial scf.for of the input is present in the observed output either still serial as an scf.for or transformed into exactly one scf.forall - one structured loop out per loop in, none dropped and none duplicated (an input the pass cannot represent may instead be rejected outright, which yields no pair to observe)"
+    },
+    {
+      "id": "DS_O6",
+      "path": "docs/spec-compiler-part-2-scf.md",
+      "quantifier": "for every observed pair",
+      "side": "output",
+      "source_quote": "Raising to S0 recovers and normalizes existing semantics.",
+      "text": "the rewrite recovers existing semantics rather than re-selecting memory behaviour, so the multiset of memref operations is identical on the two sides of the pair - none added, none dropped, none duplicated"
+    },
+    {
+      "id": "DS_U1",
+      "path": "docs/spec-compiler-part-2-scf.md",
+      "quantifier": "for every observed pair",
+      "side": "output",
+      "source_quote": "It does not select a performance-distinct schedule, parallel decomposition, vector shape, memory movement, reduction, or InstructionCore/SpatialCore ownership boundary.",
+      "text": "if --loom-scf-for-to-forall is a step of the mechanical raising pipeline then it may emit no scf.forall at all, because replacing a serial loop with a parallel one is precisely the parallel decomposition mechanical raising is forbidden to select"
+    },
+    {
+      "id": "DS_U2",
+      "path": "docs/spec-compiler-part-3-dfg.md",
+      "quantifier": "for every observed pair whose input has a dynamic loop extent",
+      "side": "output",
+      "source_quote": "The `Ownership Materialization And Handoff` section of `docs/spec-compiler-part-2-scf.md` is the sole normative owner of forall normalization.",
+      "text": "an scf.forall this pass emits carries a compile-time fixed logical-domain width P[], so a candidate whose loop extent is a dynamic function argument is either left serial or rejected"
+    }
+  ],
+  "unit": "for-to-forall-raising"
+}

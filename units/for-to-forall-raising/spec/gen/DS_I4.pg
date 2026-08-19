@@ -1,0 +1,62 @@
+// Generator for input statement DS_I4 (composed over spec/base.pg).
+//
+// DS_I4 restates docs/spec-compiler-part-3-dfg.md 6.4: "A dynamic
+// domain, mapping attribute, shared output, result, combining action,
+// or failed legality re-proof causes atomic failure before canonical
+// graph publication." The document therefore treats a DYNAMIC domain and
+// a compile-time fixed one as materially different, and the example
+// insists "%N must resolve to the selected candidate's compile-time
+// fixed extent". A population that only ever offered a normalized
+// 0-to-constant-by-1 loop would never put that distinction in front of
+// the pass, so this one spans:
+//   c_static_extent   0 .. constant step 1  (already normalized)
+//   c_dynamic_extent  0 .. %n step 1 over memref<?xf32>
+//   c_nonunit_step    0 .. constant step 2
+//   c_offset_lb       1 .. constant step 1
+// The bodies stay independent so that the domain, not a dependence, is
+// what varies across this generator.
+start: {new EXT = random.choice(['8', '16', '32'])} candidate;
+
+candidate: c_static_extent | c_dynamic_extent | c_nonunit_step | c_offset_lb;
+
+c_static_extent:
+  'func.func @cand_static_extent(%A: memref<' [EXT] 'xf32>, %B: memref<' [EXT] 'xf32>) {\n'
+  index_consts
+  '  scf.for %i = %c0 to %cN step %c1 {\n'
+  '    %v = memref.load %A[%i] : memref<' [EXT] 'xf32>\n'
+  '    %w = ' pure_f32 ' %v, %v : f32\n'
+  '    memref.store %w, %B[%i] : memref<' [EXT] 'xf32>\n'
+  '  }\n'
+  ret_void;
+
+c_dynamic_extent:
+  'func.func @cand_dynamic_extent(%A: memref<?xf32>, %B: memref<?xf32>, %n: index) {\n'
+  '  %c0 = arith.constant 0 : index\n'
+  '  %c1 = arith.constant 1 : index\n'
+  '  scf.for %i = %c0 to %n step %c1 {\n'
+  '    %v = memref.load %A[%i] : memref<?xf32>\n'
+  '    %w = ' pure_f32 ' %v, %v : f32\n'
+  '    memref.store %w, %B[%i] : memref<?xf32>\n'
+  '  }\n'
+  ret_void;
+
+c_nonunit_step:
+  'func.func @cand_nonunit_step(%A: memref<' [EXT] 'xf32>, %B: memref<' [EXT] 'xf32>) {\n'
+  index_consts
+  '  %c2 = arith.constant 2 : index\n'
+  '  scf.for %i = %c0 to %cN step %c2 {\n'
+  '    %v = memref.load %A[%i] : memref<' [EXT] 'xf32>\n'
+  '    %w = ' pure_f32 ' %v, %v : f32\n'
+  '    memref.store %w, %B[%i] : memref<' [EXT] 'xf32>\n'
+  '  }\n'
+  ret_void;
+
+c_offset_lb:
+  'func.func @cand_offset_lb(%A: memref<' [EXT] 'xf32>, %B: memref<' [EXT] 'xf32>) {\n'
+  index_consts
+  '  scf.for %i = %c1 to %cN step %c1 {\n'
+  '    %v = memref.load %A[%i] : memref<' [EXT] 'xf32>\n'
+  '    %w = ' pure_f32 ' %v, %v : f32\n'
+  '    memref.store %w, %B[%i] : memref<' [EXT] 'xf32>\n'
+  '  }\n'
+  ret_void;

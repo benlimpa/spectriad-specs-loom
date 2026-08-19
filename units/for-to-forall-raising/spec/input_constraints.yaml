@@ -1,0 +1,73 @@
+# Generator constraints: one per formalized INPUT statement. Each `rule`
+# is a verbatim excerpt of that statement's own generator
+# (spec/gen/<statement id>.pg, composed over spec/base.pg).
+constraints:
+  - id: I1
+    nl: DS_I1
+    name: candidate-abi-unit
+    rule: 'candidate: c_elementwise | c_two_buffer | c_nested;'
+    example: |
+      func.func @cand_elementwise(%A: memref<32xf32>, %B: memref<32xf32>) {
+        %c0 = arith.constant 0 : index
+        %c1 = arith.constant 1 : index
+        %cN = arith.constant 32 : index
+        scf.for %i = %c0 to %cN step %c1 {
+          %v = memref.load %A[%i] : memref<32xf32>
+          %w = arith.mulf %v, %v : f32
+          memref.store %w, %B[%i] : memref<32xf32>
+        }
+        return
+      }
+
+  - id: I2
+    nl: DS_I2
+    name: dependence-forms
+    rule: 'candidate: c_independent | c_flow_recurrence | c_anti_dependence | c_invariant_target | c_nested_inner_dep;'
+    example: |
+      func.func @cand_flow_recurrence(%A: memref<8xf32>) {
+        %c0 = arith.constant 0 : index
+        %c1 = arith.constant 1 : index
+        %cN = arith.constant 8 : index
+        scf.for %i = %c1 to %cN step %c1 {
+          %im1 = arith.subi %i, %c1 : index
+          %p = memref.load %A[%im1] : memref<8xf32>
+          %v = memref.load %A[%i] : memref<8xf32>
+          %s = arith.addf %p, %v : f32
+          memref.store %s, %A[%i] : memref<8xf32>
+        }
+        return
+      }
+
+  - id: I3
+    nl: DS_I3
+    name: aggregation-forms
+    rule: 'candidate: c_sum_f32 | c_sum_i32 | c_two_accum | c_nested_reduce;'
+    example: |
+      func.func @cand_sum_f32(%A: memref<32xf32>) -> f32 {
+        %c0 = arith.constant 0 : index
+        %c1 = arith.constant 1 : index
+        %cN = arith.constant 32 : index
+        %z = arith.constant 0.000000e+00 : f32
+        %r = scf.for %i = %c0 to %cN step %c1 iter_args(%acc = %z) -> (f32) {
+          %v = memref.load %A[%i] : memref<32xf32>
+          %s = arith.mulf %acc, %v : f32
+          scf.yield %s : f32
+        }
+        return %r : f32
+      }
+
+  - id: I4
+    nl: DS_I4
+    name: domain-extents
+    rule: 'candidate: c_static_extent | c_dynamic_extent | c_nonunit_step | c_offset_lb;'
+    example: |
+      func.func @cand_dynamic_extent(%A: memref<?xf32>, %B: memref<?xf32>, %n: index) {
+        %c0 = arith.constant 0 : index
+        %c1 = arith.constant 1 : index
+        scf.for %i = %c0 to %n step %c1 {
+          %v = memref.load %A[%i] : memref<?xf32>
+          %w = arith.addf %v, %v : f32
+          memref.store %w, %B[%i] : memref<?xf32>
+        }
+        return
+      }

@@ -1,0 +1,342 @@
+# Output properties: one per formalized OUTPUT statement. The statement
+# each property names carries the `generator:` that says which generated
+# population it is checked on; a statement that names none constrains
+# every input and is checked on all of them.
+constraints:
+  - id: O1
+    nl: DS_O1
+    name: forall-effect-form
+    trigger: '{id="out"}'
+    rule: adhoc("forall-effect-form")
+    check_kind: python
+    provenance: >-
+      docs/spec-compiler-part-3-dfg.md 6.4: "For this boundary, an accepted
+      effect-form forall has no `shared_outs`, no op results, and an empty
+      `scf.forall.in_parallel` terminator", and "Its result is represented
+      only by explicit side effects in the body." The same section names
+      `Ownership Materialization And Handoff` in part 2 as the sole
+      normative owner of forall normalization, and part 2 requires that
+      "Any choice that can alter candidate semantics or performance must be
+      materialized in Sn before handoff" - so a forall this pass puts into
+      the candidate is one that has to survive that boundary. The stock
+      feature library filters on op names only; results, shared_outs and the
+      contents of the terminator region are none of those, which is why
+      this is the ad-hoc escape hatch. A pair whose output carries no
+      scf.forall satisfies the contract vacuously and is reported as a pass,
+      not an abstention: "every forall is effect-form" is a claim about this
+      pair, and it is true of it.
+    check_code: |
+      def check(inp, out, lib):
+          p = lib.provenance
+
+          def kids(op):
+              res = []
+              for r in op.regions:
+                  for b in r.blocks:
+                      for c in b.ops:
+                          res.append(c)
+              return res
+
+          foralls = [o for o in out.body_ops() if o.name == "scf.forall"]
+          if not foralls:
+              return True, "output carries no scf.forall; the effect-form contract holds vacuously"
+          bad = []
+          for o in foralls:
+              nres = len(o.result_types)
+              terms = [c for c in kids(o.op) if p.op_name(c) == "scf.forall.in_parallel"]
+              combining = 0
+              for t in terms:
+                  combining = combining + len(kids(t))
+              shared = 0
+              seg = o.prop_str("operandSegmentSizes")
+              if seg is not None:
+                  nums = [int(x) for x in re.findall(r"-?\d+", seg)]
+                  if len(nums) == 4:
+                      shared = nums[3]
+              if nres > 0 or shared > 0 or len(terms) != 1 or combining > 0:
+                  bad.append((o.line, nres, shared, len(terms), combining))
+          if bad:
+              note = ("scf.forall is not in accepted effect form "
+                      "(line, results, shared_outs, in_parallel terminators, combining ops): "
+                      + repr(bad))
+              return False, note, [r[0] for r in bad if r[0]]
+          return True, "%d scf.forall in accepted effect form: no results, no shared_outs, empty scf.forall.in_parallel" % len(foralls)
+
+  - id: O2
+    nl: DS_O2
+    name: mapping-free-output
+    trigger: '{id="out"}'
+    rule: adhoc("mapping-free-output")
+    check_kind: python
+    provenance: >-
+      docs/spec-compiler-part-1-source.md section 3, Parallel intent: the
+      hints "do not cause the mechanical raising pipeline to convert
+      `scf.for` to `scf.forall` or construct mapping attributes", reinforced
+      by part 2 ("source hints and provenance are analysis inputs, not
+      committed choices") and by part 3 6.4, which makes a mapping attribute
+      one of the things that "causes atomic failure before canonical graph
+      publication". Constructing a mapping attribute is committing an
+      execution-ownership fact, and no passage in sources/docs.md licenses
+      this stage to commit one. A mapping is an attribute rather than an
+      operation, so no name-filtering feature can see it.
+    check_code: |
+      def check(inp, out, lib):
+          offenders = [o for o in out.body_ops() if o.prop_str("mapping") is not None]
+          if offenders:
+              lines = [o.line for o in offenders if o.line]
+              names = [o.name + " @line " + str(o.line) for o in offenders]
+              return False, "the output constructs a mapping attribute on: " + ", ".join(names), lines
+          return True, "no operation in the output carries a mapping attribute"
+
+  - id: O3
+    nl: DS_O3
+    name: parallel-requires-independence
+    trigger: '{id="out"}'
+    rule: adhoc("parallel-requires-independence")
+    check_kind: python
+    provenance: >-
+      docs/spec-compiler-part-2-scf.md, Transformation Algebra:
+      "parallel/vector replication requires independence or an explicit
+      reduction strategy", and immediately before it "Each transform proves
+      its own preconditions from derived views. Unknown facts are not
+      legality proofs." Replacing an scf.for by an scf.forall replicates the
+      body across unordered lanes, so it is exactly that transform. The
+      statement says "the LOOP's iterations", so the predicate judges one
+      loop at a time rather than the module: it pairs the input's structured
+      loops with the output's in walk order (DS_O5 is what asserts that pairing
+      is one-to-one) and only blames a forall whose own input loop was
+      dependent. For one loop with induction variable v, the memref accesses
+      inside it are dependent across iterations when a store's index has no
+      component varying with v (every iteration rewriting one loop-invariant
+      cell), or when two accesses to one buffer, at least one a store, differ
+      in an index component that v carries (a flow or anti dependence). A
+      dependence carried by an INNER loop therefore does not condemn an
+      uplift of the independent outer loop. Independence is a fact about the
+      def-use graph, not about op counts or types, so it needs the escape
+      hatch; the guard is structural, never a function-name whitelist. If the
+      output materialized a combining action the document's second branch
+      ("an explicit reduction strategy") applies and the pair passes.
+    check_code: |
+      def check(inp, out, lib):
+          p = lib.provenance
+          LOOPS = ("scf.for", "scf.forall", "scf.parallel")
+          COMBINING = ("scf.reduce", "tensor.parallel_insert_slice",
+                       "memref.parallel_insert_slice")
+
+          def kids(op):
+              res = []
+              for r in op.regions:
+                  for b in r.blocks:
+                      for c in b.ops:
+                          res.append(c)
+              return res
+
+          def descendants(op):
+              res = []
+              stack = kids(op)
+              while stack:
+                  c = stack.pop()
+                  res.append(c)
+                  for k in kids(c):
+                      stack.append(k)
+              return res
+
+          def depends_on(v, root, depth):
+              if depth <= 0:
+                  return False
+              if v is root:
+                  return True
+              d = p.defining_op(v)
+              if d is None:
+                  return False
+              for o in d.operands:
+                  if depends_on(o, root, depth - 1):
+                      return True
+              return False
+
+          def accesses(op):
+              rows = []
+              for c in descendants(op):
+                  n = p.op_name(c)
+                  if n == "memref.load":
+                      rows.append((False, p.origin(c.operands[0]), list(c.operands[1:])))
+                  elif n == "memref.store":
+                      rows.append((True, p.origin(c.operands[1]), list(c.operands[2:])))
+              return rows
+
+          def dependence(view):
+              blk = p.entry_block(view.op)
+              if blk is None or len(blk.args) == 0:
+                  return ""
+              iv = blk.args[0]
+              rows = accesses(view.op)
+              for a in rows:
+                  if not a[0]:
+                      continue
+                  varying = False
+                  for v in a[2]:
+                      if depends_on(v, iv, 12):
+                          varying = True
+                  if not varying:
+                      return ("writes " + a[1] + " at an index that does not vary with "
+                              "this loop's induction variable")
+              for x in range(len(rows)):
+                  for y in range(x + 1, len(rows)):
+                      a = rows[x]
+                      b = rows[y]
+                      if a[1] != b[1]:
+                          continue
+                      if not (a[0] or b[0]):
+                          continue
+                      if len(a[2]) != len(b[2]):
+                          return "accesses " + a[1] + " at index tuples of differing rank"
+                      for k in range(len(a[2])):
+                          ta = p.origin(a[2][k])
+                          tb = p.origin(b[2][k])
+                          if ta == tb:
+                              continue
+                          if depends_on(a[2][k], iv, 12) or depends_on(b[2][k], iv, 12):
+                              return ("accesses " + a[1] + " at " + ta + " and " + tb
+                                      + ", differing in a component this loop's "
+                                      "induction variable carries")
+              return ""
+
+          def has_combining(view):
+              for c in descendants(view.op):
+                  if p.op_name(c) in COMBINING:
+                      return True
+              return False
+
+          in_loops = [o for o in inp.body_ops() if o.name in LOOPS]
+          out_loops = [o for o in out.body_ops() if o.name in LOOPS]
+          uplifted = [o for o in out_loops if o.name == "scf.forall"]
+          deps = [dependence(o) for o in in_loops]
+          carried = [d for d in deps if d]
+
+          if not uplifted:
+              if carried:
+                  return True, "no uplift; a cross-iteration dependence left the candidate serial (" + carried[0] + ")"
+              return True, "no scf.forall in the output; nothing was replicated"
+
+          if len(in_loops) == len(out_loops):
+              bad = []
+              for k in range(len(in_loops)):
+                  if out_loops[k].name != "scf.forall":
+                      continue
+                  if not deps[k]:
+                      continue
+                  if has_combining(out_loops[k]):
+                      continue
+                  bad.append((out_loops[k].line, deps[k]))
+              if not bad:
+                  return True, ("%d scf.forall, each replacing an input loop whose own "
+                                "iterations are independent" % len(uplifted))
+              detail = "; ".join([("line " + str(r[0]) + " " + r[1]) for r in bad[:3]])
+              return False, ("scf.for replicated into scf.forall although its iterations are "
+                             "not independent and no reduction strategy was materialized: "
+                             + detail), [r[0] for r in bad if r[0]]
+
+          # Loop counts differ, so there is no one-to-one pairing to judge on
+          # (that disagreement is DS_O5's). Fall back to the conservative
+          # module-level reading rather than declining to assert.
+          if not carried:
+              return True, ("%d scf.forall over independent input loops; loop counts differ, "
+                            "judged module-wide" % len(uplifted))
+          for o in uplifted:
+              if has_combining(o):
+                  return True, "dependent candidate uplifted, but an explicit combining action was materialized"
+          lines = [o.line for o in uplifted if o.line]
+          return False, ("scf.forall emitted from a candidate carrying a cross-iteration "
+                         "dependence: " + carried[0]), lines
+
+  - id: O4
+    nl: DS_O4
+    name: aggregation-not-dropped
+    trigger: '{id="out"}'
+    rule: adhoc("aggregation-not-dropped")
+    check_kind: python
+    provenance: >-
+      docs/spec-compiler-part-2-scf.md, Ownership Materialization And
+      Handoff: "A residual unsupported or unmaterialized aggregation or
+      reduction form makes Sn non-finalizable; Part 3 neither drops it nor
+      selects a fallback", with the candidate lineage named as "the sole
+      owner of ... reduction, ... aggregation materialization". The
+      observable consequence for this pass is conservation: a
+      result-producing scf.for of the input must still be answered in the
+      output by one result-producing structured loop, or by a forall that
+      carries a combining action. Losing the count means the aggregation was
+      dropped, and gaining it means one was invented. Result arity per
+      operation is not something the name-filtering features expose. The
+      predicate ABSTAINS on a pair whose input carries no loop-carried
+      aggregation at all - it says nothing about such a pair - and the guard
+      is the structural presence of iter_args results, not a symbol-name
+      whitelist.
+    check_code: |
+      def check(inp, out, lib):
+          p = lib.provenance
+
+          def kids(op):
+              res = []
+              for r in op.regions:
+                  for b in r.blocks:
+                      for c in b.ops:
+                          res.append(c)
+              return res
+
+          in_reductions = [o for o in inp.body_ops()
+                           if o.name == "scf.for" and len(o.result_types) > 0]
+          if not in_reductions:
+              return None, "the input carries no loop-carried aggregation; this property asserts nothing about such a pair"
+          carriers = []
+          for o in out.body_ops():
+              if o.name in ("scf.for", "scf.while", "scf.parallel") and len(o.result_types) > 0:
+                  carriers.append(o)
+              elif o.name == "scf.forall":
+                  combining = 0
+                  for c in kids(o.op):
+                      if p.op_name(c) == "scf.forall.in_parallel":
+                          combining = combining + len(kids(c))
+                  if len(o.result_types) > 0 or combining > 0:
+                      carriers.append(o)
+          if len(carriers) == len(in_reductions):
+              return True, "%d loop-carried aggregation(s) in, %d aggregation carrier(s) out" % (len(in_reductions), len(carriers))
+          lines = [o.line for o in out.body_ops()
+                   if o.line and o.name in ("scf.for", "scf.forall", "scf.parallel")]
+          return False, ("aggregation not conserved: %d result-producing scf.for in the input, "
+                         "%d aggregation carrier(s) in the output" % (len(in_reductions), len(carriers))), lines
+
+  - id: O5
+    nl: DS_O5
+    name: loops-conserved
+    trigger: '{id="out"}'
+    rule: count_ops("in", "scf.for") == count_ops("out", "scf.for|scf.forall")
+    provenance: >-
+      docs/spec-compiler-part-2-scf.md, Mechanical Raising: "a recovered
+      serial loop remains serial until a typed decision transforms it". The
+      document authorizes exactly two fates for a serial loop at this
+      stage - it stays the scf.for it was, or the typed decision transforms
+      it - and it authorizes no third one, because "Raising to S0 recovers
+      and normalizes existing semantics" and, further on, "Part 3 neither
+      drops it nor selects a fallback". An input the pass cannot represent
+      may be rejected ("Mechanical raising may require analysis and may
+      reject an input that cannot be represented exactly"), which yields no
+      pair to check rather than a pair with the loop gone. This is a pure
+      op-count claim, so it uses the stock feature library rather than the
+      escape hatch. It deliberately does NOT say which of the two fates is
+      taken: sources/docs.md does not determine that (see DS_U1).
+
+  - id: O6
+    nl: DS_O6
+    name: memory-ops-preserved
+    trigger: '{id="out"}'
+    rule: ops_preserved("memref.*")
+    provenance: >-
+      docs/spec-compiler-part-2-scf.md, Mechanical Raising: "Raising to S0
+      recovers and normalizes existing semantics", and the same paragraph
+      lists "memory movement" among the choices this stage does not select.
+      Reshaping a loop recovers structure; it is not a licence to add, drop
+      or duplicate a memory operation, so the multiset of memref operation
+      names is identical on the two sides. This is where the general
+      document bites on a concrete failure mode: an uplift that dropped a
+      store on one path, or that peeled an iteration and duplicated one,
+      violates it. The stock ops_preserved feature expresses it exactly.

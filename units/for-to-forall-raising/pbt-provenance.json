@@ -1,0 +1,278 @@
+{
+  "schema": 1,
+  "unit": "for-to-forall-raising",
+  "workspace": "/var/lib/spectriad/campaigns/loom/reauthor-f2f-v2",
+  "created": 1787135285.6958256,
+  "properties": [
+    {
+      "id": "I1",
+      "side": "input",
+      "name": "candidate-abi-unit",
+      "statement": {
+        "id": "DS_I1",
+        "text": "the input is one Structured Program Candidate in SCF form - a single func.func drawn from func, arith, memref and scf, carrying serial scf.for loops over memref buffers - and it commits no ownership or acceleration choice of its own, because at this stage a func.func is a callable and ABI unit and nothing more",
+        "content_sha256": "3ddb7ea27adab6082b6cd2655115bf3f1c2f5986abcf37bc41818e8dfc32a09e"
+      },
+      "derived_from": {
+        "column": "docs",
+        "links": [
+          "https://github.com/PolyArch/loom/blob/75f51bf0ef00e990364c2ff69b8b506094917575/docs/spec-compiler-part-1-source.md#L48-L80",
+          "https://github.com/PolyArch/loom/blob/75f51bf0ef00e990364c2ff69b8b506094917575/docs/spec-compiler-part-2-scf.md#L23-L42",
+          "https://github.com/PolyArch/loom/blob/75f51bf0ef00e990364c2ff69b8b506094917575/docs/spec-compiler-part-3-dfg.md#L1445-L1500"
+        ],
+        "content_sha256": "f8f04e8f44d165efadd23c5d012f5ebf1bb5d2c9aa0c8cde17b0a8fdd88b20cf"
+      },
+      "code_under_test": {
+        "links": [
+          "https://github.com/PolyArch/loom/blob/75f51bf0ef00e990364c2ff69b8b506094917575/lib/Frontend/Raising/SCFForToForallPass.cpp#L1-L33",
+          "https://github.com/PolyArch/loom/blob/75f51bf0ef00e990364c2ff69b8b506094917575/lib/Frontend/Raising/SCFForToForallPass.cpp#L441-L757"
+        ],
+        "content_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "executable_sha256": "3de79db7f8cac92545e0b79a42a3056e5847c193207d3199dce6302b173c53b5"
+    },
+    {
+      "id": "I2",
+      "side": "input",
+      "name": "dependence-forms",
+      "statement": {
+        "id": "DS_I2",
+        "text": "the candidate population spans loops whose iterations are independent and loops that carry a cross-iteration memory dependence - a cell written at one iteration's index and read at another, a cell read at one index and overwritten at another, and a loop-invariant cell rewritten by every iteration - so the independence precondition of a parallel replication is false on part of the population and has to be proved from a derived view rather than assumed",
+        "content_sha256": "3a4f258a9c18139257f31e2ac51a8ebcea7a49c0147fe753ad18c96689588ece"
+      },
+      "derived_from": {
+        "column": "docs",
+        "links": [
+          "https://github.com/PolyArch/loom/blob/75f51bf0ef00e990364c2ff69b8b506094917575/docs/spec-compiler-part-1-source.md#L48-L80",
+          "https://github.com/PolyArch/loom/blob/75f51bf0ef00e990364c2ff69b8b506094917575/docs/spec-compiler-part-2-scf.md#L23-L42",
+          "https://github.com/PolyArch/loom/blob/75f51bf0ef00e990364c2ff69b8b506094917575/docs/spec-compiler-part-3-dfg.md#L1445-L1500"
+        ],
+        "content_sha256": "f8f04e8f44d165efadd23c5d012f5ebf1bb5d2c9aa0c8cde17b0a8fdd88b20cf"
+      },
+      "code_under_test": {
+        "links": [
+          "https://github.com/PolyArch/loom/blob/75f51bf0ef00e990364c2ff69b8b506094917575/lib/Frontend/Raising/SCFForToForallPass.cpp#L1-L33",
+          "https://github.com/PolyArch/loom/blob/75f51bf0ef00e990364c2ff69b8b506094917575/lib/Frontend/Raising/SCFForToForallPass.cpp#L441-L757"
+        ],
+        "content_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "executable_sha256": "00706bf87a400a1b04f277ffc4035ab584e603ea68669e80e9cdda13d29707e5"
+    },
+    {
+      "id": "I3",
+      "side": "input",
+      "name": "aggregation-forms",
+      "statement": {
+        "id": "DS_I3",
+        "text": "the candidate population carries aggregation forms - scf.for loops with loop-carried iter_args accumulating one or two results, over float and integer accumulators, including a nest whose outer loop is independent and whose inner loop is the reduction - so that the reduction and aggregation-materialization choices the document reserves to the Structured Program Candidate lineage are actually present in the input",
+        "content_sha256": "9d99928afdbbf01d044335013337dc354d11f0afe067b944f5264f16683da848"
+      },
+      "derived_from": {
+        "column": "docs",
+        "links": [
+          "https://github.com/PolyArch/loom/blob/75f51bf0ef00e990364c2ff69b8b506094917575/docs/spec-compiler-part-1-source.md#L48-L80",
+          "https://github.com/PolyArch/loom/blob/75f51bf0ef00e990364c2ff69b8b506094917575/docs/spec-compiler-part-2-scf.md#L23-L42",
+          "https://github.com/PolyArch/loom/blob/75f51bf0ef00e990364c2ff69b8b506094917575/docs/spec-compiler-part-3-dfg.md#L1445-L1500"
+        ],
+        "content_sha256": "f8f04e8f44d165efadd23c5d012f5ebf1bb5d2c9aa0c8cde17b0a8fdd88b20cf"
+      },
+      "code_under_test": {
+        "links": [
+          "https://github.com/PolyArch/loom/blob/75f51bf0ef00e990364c2ff69b8b506094917575/lib/Frontend/Raising/SCFForToForallPass.cpp#L1-L33",
+          "https://github.com/PolyArch/loom/blob/75f51bf0ef00e990364c2ff69b8b506094917575/lib/Frontend/Raising/SCFForToForallPass.cpp#L441-L757"
+        ],
+        "content_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "executable_sha256": "66fd0e0c47030ee31926c8e5376c426ceb3e801c72171fddbc46d9ebc8ae4cf4"
+    },
+    {
+      "id": "I4",
+      "side": "input",
+      "name": "domain-extents",
+      "statement": {
+        "id": "DS_I4",
+        "text": "the candidate population spans loop domains of both kinds the document distinguishes - a compile-time fixed extent given by an index constant and a dynamic extent given by a function argument - crossed with a non-zero lower bound and a non-unit step, so the domain a forall would have to carry is not always an already normalized zero-to-constant-by-one one",
+        "content_sha256": "1f7683829900040ef8623eaf9041ba5c0d783e0cd3b282f836facace824ebdfd"
+      },
+      "derived_from": {
+        "column": "docs",
+        "links": [
+          "https://github.com/PolyArch/loom/blob/75f51bf0ef00e990364c2ff69b8b506094917575/docs/spec-compiler-part-1-source.md#L48-L80",
+          "https://github.com/PolyArch/loom/blob/75f51bf0ef00e990364c2ff69b8b506094917575/docs/spec-compiler-part-2-scf.md#L23-L42",
+          "https://github.com/PolyArch/loom/blob/75f51bf0ef00e990364c2ff69b8b506094917575/docs/spec-compiler-part-3-dfg.md#L1445-L1500"
+        ],
+        "content_sha256": "f8f04e8f44d165efadd23c5d012f5ebf1bb5d2c9aa0c8cde17b0a8fdd88b20cf"
+      },
+      "code_under_test": {
+        "links": [
+          "https://github.com/PolyArch/loom/blob/75f51bf0ef00e990364c2ff69b8b506094917575/lib/Frontend/Raising/SCFForToForallPass.cpp#L1-L33",
+          "https://github.com/PolyArch/loom/blob/75f51bf0ef00e990364c2ff69b8b506094917575/lib/Frontend/Raising/SCFForToForallPass.cpp#L441-L757"
+        ],
+        "content_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "executable_sha256": "ea310737fa07668ea65c4de6f859f17cedcfe7b2a68a61925175df40f8cd5908"
+    },
+    {
+      "id": "O1",
+      "side": "output",
+      "name": "forall-effect-form",
+      "statement": {
+        "id": "DS_O1",
+        "text": "every scf.forall in the observed output is in accepted effect form - it has no op results and no shared_outs, and its scf.forall.in_parallel terminator is empty - so its result is represented only by the explicit side effects in its body; a pair whose output carries no scf.forall satisfies this vacuously",
+        "content_sha256": "2e231694e01b1f7ce9d53490dfe79f1b1e37750b5ba48b6d7f7cbca3a1244e35"
+      },
+      "derived_from": {
+        "column": "docs",
+        "links": [
+          "https://github.com/PolyArch/loom/blob/75f51bf0ef00e990364c2ff69b8b506094917575/docs/spec-compiler-part-1-source.md#L48-L80",
+          "https://github.com/PolyArch/loom/blob/75f51bf0ef00e990364c2ff69b8b506094917575/docs/spec-compiler-part-2-scf.md#L23-L42",
+          "https://github.com/PolyArch/loom/blob/75f51bf0ef00e990364c2ff69b8b506094917575/docs/spec-compiler-part-3-dfg.md#L1445-L1500"
+        ],
+        "content_sha256": "f8f04e8f44d165efadd23c5d012f5ebf1bb5d2c9aa0c8cde17b0a8fdd88b20cf"
+      },
+      "code_under_test": {
+        "links": [
+          "https://github.com/PolyArch/loom/blob/75f51bf0ef00e990364c2ff69b8b506094917575/lib/Frontend/Raising/SCFForToForallPass.cpp#L1-L33",
+          "https://github.com/PolyArch/loom/blob/75f51bf0ef00e990364c2ff69b8b506094917575/lib/Frontend/Raising/SCFForToForallPass.cpp#L441-L757"
+        ],
+        "content_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "executable_sha256": "7cf3a49f94c41cbc43eddea46ab3c37dd2a5fb1264d88a542774369b3a179333"
+    },
+    {
+      "id": "O2",
+      "side": "output",
+      "name": "mapping-free-output",
+      "statement": {
+        "id": "DS_O2",
+        "text": "the pass constructs no mapping attribute - no operation in the observed output carries one - because a mapping attribute is a committed ownership fact and the document withholds it from this stage even when a loop is marked parallel by a source hint",
+        "content_sha256": "973e5fe5455a0c5d0c7d3f32584825c41a763a33e50033c66665387159950dc4"
+      },
+      "derived_from": {
+        "column": "docs",
+        "links": [
+          "https://github.com/PolyArch/loom/blob/75f51bf0ef00e990364c2ff69b8b506094917575/docs/spec-compiler-part-1-source.md#L48-L80",
+          "https://github.com/PolyArch/loom/blob/75f51bf0ef00e990364c2ff69b8b506094917575/docs/spec-compiler-part-2-scf.md#L23-L42",
+          "https://github.com/PolyArch/loom/blob/75f51bf0ef00e990364c2ff69b8b506094917575/docs/spec-compiler-part-3-dfg.md#L1445-L1500"
+        ],
+        "content_sha256": "f8f04e8f44d165efadd23c5d012f5ebf1bb5d2c9aa0c8cde17b0a8fdd88b20cf"
+      },
+      "code_under_test": {
+        "links": [
+          "https://github.com/PolyArch/loom/blob/75f51bf0ef00e990364c2ff69b8b506094917575/lib/Frontend/Raising/SCFForToForallPass.cpp#L1-L33",
+          "https://github.com/PolyArch/loom/blob/75f51bf0ef00e990364c2ff69b8b506094917575/lib/Frontend/Raising/SCFForToForallPass.cpp#L441-L757"
+        ],
+        "content_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "executable_sha256": "4784d1d4a5ba73e7cc2afbb562f86353f83733bc3848cea922c941cfe820a501"
+    },
+    {
+      "id": "O3",
+      "side": "output",
+      "name": "parallel-requires-independence",
+      "statement": {
+        "id": "DS_O3",
+        "text": "an scf.for becomes an scf.forall only when the replication that entails is legal - the loop's iterations are independent in the input, or the output materializes an explicit reduction strategy as a combining action; a candidate that carries a cross-iteration memory dependence and gains no combining action is not uplifted",
+        "content_sha256": "1f6769dd852d7913afe8a6c4ae532133a9b5898d54940116cdf6b44ed93d3eb3"
+      },
+      "derived_from": {
+        "column": "docs",
+        "links": [
+          "https://github.com/PolyArch/loom/blob/75f51bf0ef00e990364c2ff69b8b506094917575/docs/spec-compiler-part-1-source.md#L48-L80",
+          "https://github.com/PolyArch/loom/blob/75f51bf0ef00e990364c2ff69b8b506094917575/docs/spec-compiler-part-2-scf.md#L23-L42",
+          "https://github.com/PolyArch/loom/blob/75f51bf0ef00e990364c2ff69b8b506094917575/docs/spec-compiler-part-3-dfg.md#L1445-L1500"
+        ],
+        "content_sha256": "f8f04e8f44d165efadd23c5d012f5ebf1bb5d2c9aa0c8cde17b0a8fdd88b20cf"
+      },
+      "code_under_test": {
+        "links": [
+          "https://github.com/PolyArch/loom/blob/75f51bf0ef00e990364c2ff69b8b506094917575/lib/Frontend/Raising/SCFForToForallPass.cpp#L1-L33",
+          "https://github.com/PolyArch/loom/blob/75f51bf0ef00e990364c2ff69b8b506094917575/lib/Frontend/Raising/SCFForToForallPass.cpp#L441-L757"
+        ],
+        "content_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "executable_sha256": "36e7349cf67f1904b389fca86435ac8006b910252d839cb33a910076abe08903"
+    },
+    {
+      "id": "O4",
+      "side": "output",
+      "name": "aggregation-not-dropped",
+      "statement": {
+        "id": "DS_O4",
+        "text": "no loop-carried aggregation is dropped or given a fallback - the observed output carries exactly one result-producing structured loop, or one forall with a non-empty combining terminator, for every result-producing scf.for of the input",
+        "content_sha256": "4f918e6fb696e87a3e9ffb4e67e3eb861345d33a9b0aa2e03598b0b6b7cf9057"
+      },
+      "derived_from": {
+        "column": "docs",
+        "links": [
+          "https://github.com/PolyArch/loom/blob/75f51bf0ef00e990364c2ff69b8b506094917575/docs/spec-compiler-part-1-source.md#L48-L80",
+          "https://github.com/PolyArch/loom/blob/75f51bf0ef00e990364c2ff69b8b506094917575/docs/spec-compiler-part-2-scf.md#L23-L42",
+          "https://github.com/PolyArch/loom/blob/75f51bf0ef00e990364c2ff69b8b506094917575/docs/spec-compiler-part-3-dfg.md#L1445-L1500"
+        ],
+        "content_sha256": "f8f04e8f44d165efadd23c5d012f5ebf1bb5d2c9aa0c8cde17b0a8fdd88b20cf"
+      },
+      "code_under_test": {
+        "links": [
+          "https://github.com/PolyArch/loom/blob/75f51bf0ef00e990364c2ff69b8b506094917575/lib/Frontend/Raising/SCFForToForallPass.cpp#L1-L33",
+          "https://github.com/PolyArch/loom/blob/75f51bf0ef00e990364c2ff69b8b506094917575/lib/Frontend/Raising/SCFForToForallPass.cpp#L441-L757"
+        ],
+        "content_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "executable_sha256": "def9b1e38c548e5a58533645f89bda58948823b84016b9477f7712579a677263"
+    },
+    {
+      "id": "O5",
+      "side": "output",
+      "name": "loops-conserved",
+      "statement": {
+        "id": "DS_O5",
+        "text": "every serial scf.for of the input is present in the observed output either still serial as an scf.for or transformed into exactly one scf.forall - one structured loop out per loop in, none dropped and none duplicated (an input the pass cannot represent may instead be rejected outright, which yields no pair to observe)",
+        "content_sha256": "ca86fa67e3e6edc8578b753f3d9639f396d5654425721693755611e397414590"
+      },
+      "derived_from": {
+        "column": "docs",
+        "links": [
+          "https://github.com/PolyArch/loom/blob/75f51bf0ef00e990364c2ff69b8b506094917575/docs/spec-compiler-part-1-source.md#L48-L80",
+          "https://github.com/PolyArch/loom/blob/75f51bf0ef00e990364c2ff69b8b506094917575/docs/spec-compiler-part-2-scf.md#L23-L42",
+          "https://github.com/PolyArch/loom/blob/75f51bf0ef00e990364c2ff69b8b506094917575/docs/spec-compiler-part-3-dfg.md#L1445-L1500"
+        ],
+        "content_sha256": "f8f04e8f44d165efadd23c5d012f5ebf1bb5d2c9aa0c8cde17b0a8fdd88b20cf"
+      },
+      "code_under_test": {
+        "links": [
+          "https://github.com/PolyArch/loom/blob/75f51bf0ef00e990364c2ff69b8b506094917575/lib/Frontend/Raising/SCFForToForallPass.cpp#L1-L33",
+          "https://github.com/PolyArch/loom/blob/75f51bf0ef00e990364c2ff69b8b506094917575/lib/Frontend/Raising/SCFForToForallPass.cpp#L441-L757"
+        ],
+        "content_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "executable_sha256": "ac8304eea8af116e78164376a727f949c9b7a252eeacdb37fc542195dda7005a"
+    },
+    {
+      "id": "O6",
+      "side": "output",
+      "name": "memory-ops-preserved",
+      "statement": {
+        "id": "DS_O6",
+        "text": "the rewrite recovers existing semantics rather than re-selecting memory behaviour, so the multiset of memref operations is identical on the two sides of the pair - none added, none dropped, none duplicated",
+        "content_sha256": "296b217efd176dc4fc6ad9bb3fe1a3b730e0929ff24527f39b489b24548d3b58"
+      },
+      "derived_from": {
+        "column": "docs",
+        "links": [
+          "https://github.com/PolyArch/loom/blob/75f51bf0ef00e990364c2ff69b8b506094917575/docs/spec-compiler-part-1-source.md#L48-L80",
+          "https://github.com/PolyArch/loom/blob/75f51bf0ef00e990364c2ff69b8b506094917575/docs/spec-compiler-part-2-scf.md#L23-L42",
+          "https://github.com/PolyArch/loom/blob/75f51bf0ef00e990364c2ff69b8b506094917575/docs/spec-compiler-part-3-dfg.md#L1445-L1500"
+        ],
+        "content_sha256": "f8f04e8f44d165efadd23c5d012f5ebf1bb5d2c9aa0c8cde17b0a8fdd88b20cf"
+      },
+      "code_under_test": {
+        "links": [
+          "https://github.com/PolyArch/loom/blob/75f51bf0ef00e990364c2ff69b8b506094917575/lib/Frontend/Raising/SCFForToForallPass.cpp#L1-L33",
+          "https://github.com/PolyArch/loom/blob/75f51bf0ef00e990364c2ff69b8b506094917575/lib/Frontend/Raising/SCFForToForallPass.cpp#L441-L757"
+        ],
+        "content_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "executable_sha256": "0ecdfdf25a803442abd1fd4fc30183d630286da5258dbd3ea167ce2ea924dd0a"
+    }
+  ]
+}

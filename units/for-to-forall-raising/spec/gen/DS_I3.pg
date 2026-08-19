@@ -1,0 +1,67 @@
+// Generator for input statement DS_I3 (composed over spec/base.pg).
+//
+// DS_I3 restates docs/spec-compiler-part-2-scf.md, "Ownership
+// Materialization And Handoff": "The Structured Program Candidate
+// lineage is the sole owner of schedule, loop, vector, parallel,
+// reduction, fixed logical-domain width `P[]`, aggregation
+// materialization, and execution ownership choices." Reduction and
+// aggregation materialization are only observable if the input actually
+// carries an aggregation, so this population carries loop-carried
+// iter_args in four shapes: a single f32 accumulator, an integer
+// accumulator, two accumulators at once, and a nest whose OUTER loop is
+// independent while the inner loop is the reduction.
+start: {new EXT = random.choice(['8', '16', '32'])} candidate;
+
+candidate: c_sum_f32 | c_sum_i32 | c_two_accum | c_nested_reduce;
+
+c_sum_f32:
+  'func.func @cand_sum_f32(%A: memref<' [EXT] 'xf32>) -> f32 {\n'
+  index_consts
+  '  %z = arith.constant 0.000000e+00 : f32\n'
+  '  %r = scf.for %i = %c0 to %cN step %c1 iter_args(%acc = %z) -> (f32) {\n'
+  '    %v = memref.load %A[%i] : memref<' [EXT] 'xf32>\n'
+  '    %s = ' pure_f32 ' %acc, %v : f32\n'
+  '    scf.yield %s : f32\n'
+  '  }\n'
+  '  return %r : f32\n'
+  '}\n';
+
+c_sum_i32:
+  'func.func @cand_sum_i32(%A: memref<' [EXT] 'xi32>) -> i32 {\n'
+  index_consts
+  '  %z = arith.constant 0 : i32\n'
+  '  %r = scf.for %i = %c0 to %cN step %c1 iter_args(%acc = %z) -> (i32) {\n'
+  '    %v = memref.load %A[%i] : memref<' [EXT] 'xi32>\n'
+  '    %s = arith.addi %acc, %v : i32\n'
+  '    scf.yield %s : i32\n'
+  '  }\n'
+  '  return %r : i32\n'
+  '}\n';
+
+c_two_accum:
+  'func.func @cand_two_accum(%A: memref<' [EXT] 'xf32>) -> (f32, f32) {\n'
+  index_consts
+  '  %z = arith.constant 0.000000e+00 : f32\n'
+  '  %o = arith.constant 1.000000e+00 : f32\n'
+  '  %r:2 = scf.for %i = %c0 to %cN step %c1 iter_args(%acc0 = %z, %acc1 = %o) -> (f32, f32) {\n'
+  '    %v = memref.load %A[%i] : memref<' [EXT] 'xf32>\n'
+  '    %s0 = arith.addf %acc0, %v : f32\n'
+  '    %s1 = arith.mulf %acc1, %v : f32\n'
+  '    scf.yield %s0, %s1 : f32, f32\n'
+  '  }\n'
+  '  return %r#0, %r#1 : f32, f32\n'
+  '}\n';
+
+c_nested_reduce:
+  'func.func @cand_nested_reduce(%A: memref<' [EXT] 'x' [EXT] 'xf32>, %B: memref<' [EXT] 'xf32>) {\n'
+  index_consts
+  '  %z = arith.constant 0.000000e+00 : f32\n'
+  '  scf.for %i = %c0 to %cN step %c1 {\n'
+  '    %r = scf.for %j = %c0 to %cN step %c1 iter_args(%acc = %z) -> (f32) {\n'
+  '      %v = memref.load %A[%i, %j] : memref<' [EXT] 'x' [EXT] 'xf32>\n'
+  '      %s = ' pure_f32 ' %acc, %v : f32\n'
+  '      scf.yield %s : f32\n'
+  '    }\n'
+  '    memref.store %r, %B[%i] : memref<' [EXT] 'xf32>\n'
+  '  }\n'
+  ret_void;

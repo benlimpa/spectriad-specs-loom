@@ -1,0 +1,39 @@
+// SpecTriad shared IR well-formedness fragments for
+// `for-to-forall-raising` (--loom-scf-for-to-forall, SCFForToForallPass).
+//
+// SOURCE: sources/docs.md only. This file NEVER runs alone: it is
+// appended under every spec/gen/<statement id>.pg, whose own text comes
+// first and defines `start`.
+//
+// What lives here is the part of a Structured Program Candidate that is
+// the same whatever the statement's population varies. The document
+// gives the candidate shape and nothing about this pass's own trigger:
+//   * "`func.func` is a callable and ABI unit, not a core assignment;"
+//     -- so a candidate is one plain func.func, and carrying a loop
+//     commits nothing ("function, loop, local-memory, or source-region
+//     shape never commits acceleration by itself.").
+//   * Raising to S0 "recovers and normalizes existing semantics", so the
+//     candidate is ordinary SCF over memref memory, not a graph form.
+// The document names NO attribute spelling for its typed hints (it says
+// only that Part 1 "may emit the following typed hints"), so no
+// generator here fabricates one: a hint spelling would be an invention,
+// not a docs-derived fact.
+
+// The index constants every counted candidate loop is built from. %cN
+// is the loop's static extent AND the memref extent, so every generated
+// access is in bounds by construction.
+index_consts: '  %c0 = arith.constant 0 : index\n'
+              '  %c1 = arith.constant 1 : index\n'
+              '  %cN = arith.constant ' [EXT] ' : index\n';
+
+// The pure f32 combining operation a loop body computes with. Which one
+// fires is immaterial to every statement below -- it is here so that a
+// body is a real computation rather than a copy, and so that a rewrite
+// that dropped or duplicated arithmetic is observable.
+pure_f32: 'arith.addf' | 'arith.mulf' | 'arith.subf';
+
+// The tail of a candidate whose result is represented only by explicit
+// side effects in its body ("Its result is represented only by explicit
+// side effects in the body.").
+ret_void: '  return\n'
+          '}\n';
