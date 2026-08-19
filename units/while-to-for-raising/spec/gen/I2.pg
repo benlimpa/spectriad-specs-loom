@@ -1,0 +1,58 @@
+// spec/gen/I2.pg -- generator for statement I2 (counted-candidate).
+//
+// I2: the population includes candidates whose loop has a counted form
+// to recover -- an induction value advanced by a loop-invariant step
+// and guarded against a loop-invariant bound -- placed either in the
+// loop head or on the continuation path, the two placements a
+// structurized CFG can present for the same counted loop.
+//
+// Composed over spec/base.pg.
+
+start: {new ACCT = random.choice(['i32', 'i64'])} k_candidate;
+
+k_candidate: k_head_advance | k_after_advance | k_const_step;
+
+// The induction value is advanced in the loop head and the advanced
+// value is what the guard compares and what the condition forwards.
+k_head_advance: 'func.func @cand_head_advance(%n: index, %step: index, %init: ' [ACCT] ') -> ' [ACCT] ' {\n'
+                idx_zero
+                '  %r:2 = scf.while (%iv = %c0, %acc = %init) : (index, ' [ACCT] ') -> (index, ' [ACCT] ') {\n'
+                '    %sum = arith.addi %acc, %acc : ' [ACCT] '\n'
+                '    %iv_next = arith.addi %iv, %step : index\n'
+                '    %cond = arith.cmpi ' guard_pred ', %iv_next, %n : index\n'
+                '    scf.condition(%cond) %iv_next, %sum : index, ' [ACCT] '\n'
+                '  } do {\n'
+                '  ^bb0(%ivb: index, %accb: ' [ACCT] '):\n'
+                '    scf.yield %ivb, %accb : index, ' [ACCT] '\n'
+                '  }\n'
+                acc_return;
+
+// The loop head only guards; the same counted loop advances its
+// induction value on the continuation path instead.
+k_after_advance: 'func.func @cand_after_advance(%lb: index, %n: index, %step: index, %init: ' [ACCT] ') -> ' [ACCT] ' {\n'
+                 '  %r:2 = scf.while (%iv = %lb, %acc = %init) : (index, ' [ACCT] ') -> (index, ' [ACCT] ') {\n'
+                 '    %cond = arith.cmpi ' guard_pred ', %iv, %n : index\n'
+                 '    scf.condition(%cond) %iv, %acc : index, ' [ACCT] '\n'
+                 '  } do {\n'
+                 '  ^bb0(%ivb: index, %accb: ' [ACCT] '):\n'
+                 '    %iv_next = arith.addi %ivb, %step : index\n'
+                 '    %sum = arith.addi %accb, %accb : ' [ACCT] '\n'
+                 '    scf.yield %iv_next, %sum : index, ' [ACCT] '\n'
+                 '  }\n'
+                 acc_return;
+
+// The step is a constant rather than a function argument: still
+// loop-invariant, so still a counted form.
+k_const_step: 'func.func @cand_const_step(%n: index, %init: ' [ACCT] ') -> ' [ACCT] ' {\n'
+              idx_zero
+              '  %c1 = arith.constant 1 : index\n'
+              '  %r:2 = scf.while (%iv = %c0, %acc = %init) : (index, ' [ACCT] ') -> (index, ' [ACCT] ') {\n'
+              '    %sum = arith.addi %acc, %acc : ' [ACCT] '\n'
+              '    %iv_next = arith.addi %iv, %c1 : index\n'
+              '    %cond = arith.cmpi ' guard_pred ', %iv_next, %n : index\n'
+              '    scf.condition(%cond) %iv_next, %sum : index, ' [ACCT] '\n'
+              '  } do {\n'
+              '  ^bb0(%ivb: index, %accb: ' [ACCT] '):\n'
+              '    scf.yield %ivb, %accb : index, ' [ACCT] '\n'
+              '  }\n'
+              acc_return;

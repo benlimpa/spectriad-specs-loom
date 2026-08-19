@@ -1,0 +1,9 @@
+{
+  "env": "SPECTRIAD_LOOM_RAISE_OPT",
+  "flags": {
+    "head": [
+      "--loom-scf-while-to-for"
+    ]
+  },
+  "schema": 1
+}

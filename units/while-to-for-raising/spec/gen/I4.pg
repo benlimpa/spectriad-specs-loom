@@ -1,0 +1,69 @@
+// spec/gen/I4.pg -- generator for statement I4
+// (memory-shape-candidate).
+//
+// I4: the population varies local-memory shape -- candidates load from
+// and store to memref memory inside the loop body and on the loop's
+// continuation path. The document says a candidate's "function, loop,
+// local-memory, or source-region shape never commits acceleration by
+// itself", so carrying memory is one more shape the stage has to accept
+// without it changing what the stage is allowed to do.
+//
+// Composed over spec/base.pg.
+
+start: {new ACCT = random.choice(['i32', 'i64'])} s_candidate;
+
+s_candidate: s_body_store | s_after_store | s_two_buffers;
+
+// Memory written inside the loop head, at the induction value the same
+// iteration reads.
+s_body_store: 'func.func @cand_body_store(%buf: memref<?x' [ACCT] '>, %n: index, %step: index) -> ' [ACCT] ' {\n'
+              idx_zero
+              acc_zero
+              '  %r:2 = scf.while (%iv = %c0, %acc = %z) : (index, ' [ACCT] ') -> (index, ' [ACCT] ') {\n'
+              '    %v = memref.load %buf[%iv] : memref<?x' [ACCT] '>\n'
+              '    %sum = arith.addi %acc, %v : ' [ACCT] '\n'
+              '    memref.store %sum, %buf[%iv] : memref<?x' [ACCT] '>\n'
+              '    %iv_next = arith.addi %iv, %step : index\n'
+              '    %cond = arith.cmpi ' guard_pred ', %iv_next, %n : index\n'
+              '    scf.condition(%cond) %iv_next, %sum : index, ' [ACCT] '\n'
+              '  } do {\n'
+              '  ^bb0(%ivb: index, %accb: ' [ACCT] '):\n'
+              '    scf.yield %ivb, %accb : index, ' [ACCT] '\n'
+              '  }\n'
+              acc_return;
+
+// Memory written on the continuation path instead: the store only runs
+// on the iterations the guard admits.
+s_after_store: 'func.func @cand_after_store(%buf: memref<?x' [ACCT] '>, %n: index, %step: index) -> ' [ACCT] ' {\n'
+               idx_zero
+               acc_zero
+               '  %r:2 = scf.while (%iv = %c0, %acc = %z) : (index, ' [ACCT] ') -> (index, ' [ACCT] ') {\n'
+               '    %v = memref.load %buf[%iv] : memref<?x' [ACCT] '>\n'
+               '    %sum = arith.addi %acc, %v : ' [ACCT] '\n'
+               '    %iv_next = arith.addi %iv, %step : index\n'
+               '    %cond = arith.cmpi ' guard_pred ', %iv_next, %n : index\n'
+               '    scf.condition(%cond) %iv_next, %sum : index, ' [ACCT] '\n'
+               '  } do {\n'
+               '  ^bb0(%ivb: index, %accb: ' [ACCT] '):\n'
+               '    memref.store %accb, %buf[%ivb] : memref<?x' [ACCT] '>\n'
+               '    scf.yield %ivb, %accb : index, ' [ACCT] '\n'
+               '  }\n'
+               acc_return;
+
+// Reads and writes split across two buffers, so the loop's memory
+// traffic is not a single in-place update.
+s_two_buffers: 'func.func @cand_two_buffers(%src: memref<?x' [ACCT] '>, %dst: memref<?x' [ACCT] '>, %n: index, %step: index) -> ' [ACCT] ' {\n'
+               idx_zero
+               acc_zero
+               '  %r:2 = scf.while (%iv = %c0, %acc = %z) : (index, ' [ACCT] ') -> (index, ' [ACCT] ') {\n'
+               '    %v = memref.load %src[%iv] : memref<?x' [ACCT] '>\n'
+               '    %sum = arith.addi %acc, %v : ' [ACCT] '\n'
+               '    memref.store %v, %dst[%iv] : memref<?x' [ACCT] '>\n'
+               '    %iv_next = arith.addi %iv, %step : index\n'
+               '    %cond = arith.cmpi ' guard_pred ', %iv_next, %n : index\n'
+               '    scf.condition(%cond) %iv_next, %sum : index, ' [ACCT] '\n'
+               '  } do {\n'
+               '  ^bb0(%ivb: index, %accb: ' [ACCT] '):\n'
+               '    scf.yield %ivb, %accb : index, ' [ACCT] '\n'
+               '  }\n'
+               acc_return;

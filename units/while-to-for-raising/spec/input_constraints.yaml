@@ -1,0 +1,86 @@
+# Generator constraints: one per formalized INPUT statement. Each rule
+# is a verbatim excerpt of that statement's own generator
+# (spec/gen/<statement id>.pg, compiled over spec/base.pg).
+constraints:
+  - id: IC1
+    nl: I1
+    name: candidate-module
+    rule: 'm_candidate: m_scalar | m_memref;'
+    example: |
+      func.func @cand_memref(%buf: memref<?xi32>, %n: index, %step: index) -> i32 {
+        %c0 = arith.constant 0 : index
+        %z = arith.constant 0 : i32
+        %r:2 = scf.while (%iv = %c0, %acc = %z) : (index, i32) -> (index, i32) {
+          %v = memref.load %buf[%iv] : memref<?xi32>
+          %sum = arith.addi %acc, %v : i32
+          %iv_next = arith.addi %iv, %step : index
+          %cond = arith.cmpi sle, %iv_next, %n : index
+          scf.condition(%cond) %iv_next, %sum : index, i32
+        } do {
+        ^bb0(%ivb: index, %accb: i32):
+          scf.yield %ivb, %accb : index, i32
+        }
+        return %r#1 : i32
+      }
+
+  - id: IC2
+    nl: I2
+    name: counted-candidate
+    rule: 'k_candidate: k_head_advance | k_after_advance | k_const_step;'
+    example: |
+      func.func @cand_head_advance(%n: index, %step: index, %init: i32) -> i32 {
+        %c0 = arith.constant 0 : index
+        %r:2 = scf.while (%iv = %c0, %acc = %init) : (index, i32) -> (index, i32) {
+          %sum = arith.addi %acc, %acc : i32
+          %iv_next = arith.addi %iv, %step : index
+          %cond = arith.cmpi sle, %iv_next, %n : index
+          scf.condition(%cond) %iv_next, %sum : index, i32
+        } do {
+        ^bb0(%ivb: index, %accb: i32):
+          scf.yield %ivb, %accb : index, i32
+        }
+        return %r#1 : i32
+      }
+
+  - id: IC3
+    nl: I3
+    name: unrepresentable-candidate
+    rule: 'u_candidate: u_data_dep | u_dyn_step | u_extra_state;'
+    example: |
+      func.func @cand_data_dep(%buf: memref<?xi32>, %init: i32) -> i32 {
+        %c0 = arith.constant 0 : index
+        %c1 = arith.constant 1 : index
+        %r:2 = scf.while (%iv = %c0, %acc = %init) : (index, i32) -> (index, i32) {
+          %v = memref.load %buf[%iv] : memref<?xi32>
+          %sum = arith.addi %acc, %v : i32
+          %cond = arith.cmpi sgt, %v, %acc : i32
+          %iv_next = arith.addi %iv, %c1 : index
+          scf.condition(%cond) %iv_next, %sum : index, i32
+        } do {
+        ^bb0(%ivb: index, %accb: i32):
+          scf.yield %ivb, %accb : index, i32
+        }
+        return %r#1 : i32
+      }
+
+  - id: IC4
+    nl: I4
+    name: memory-shape-candidate
+    rule: 's_candidate: s_body_store | s_after_store | s_two_buffers;'
+    example: |
+      func.func @cand_after_store(%buf: memref<?xi32>, %n: index, %step: index) -> i32 {
+        %c0 = arith.constant 0 : index
+        %z = arith.constant 0 : i32
+        %r:2 = scf.while (%iv = %c0, %acc = %z) : (index, i32) -> (index, i32) {
+          %v = memref.load %buf[%iv] : memref<?xi32>
+          %sum = arith.addi %acc, %v : i32
+          %iv_next = arith.addi %iv, %step : index
+          %cond = arith.cmpi ne, %iv_next, %n : index
+          scf.condition(%cond) %iv_next, %sum : index, i32
+        } do {
+        ^bb0(%ivb: index, %accb: i32):
+          memref.store %accb, %buf[%ivb] : memref<?xi32>
+          scf.yield %ivb, %accb : index, i32
+        }
+        return %r#1 : i32
+      }

@@ -1,0 +1,211 @@
+# Output properties: one per formalized OUTPUT statement. The statement
+# a property names says which generator it is checked on (O1 and O6 name
+# none and so are checked on every generator; O2, O3, O4 and O5 are
+# scoped to the population they actually claim something about).
+constraints:
+  - id: OC1
+    nl: O1
+    name: serial-loop-preserved
+    trigger: '{id="out"}'
+    rule: no_ops("out", "scf.parallel|scf.forall")
+    provenance: >-
+      Mechanical Raising: "a recovered serial loop remains serial until a
+      typed decision transforms it". Raising also "does not select ...
+      parallel decomposition". Whether the candidate's loop is recovered
+      as a counted scf.for or left as the scf.while it was, neither form
+      may come back parallel, so no parallel loop construct may appear on
+      the output side.
+
+  - id: OC2
+    nl: O2
+    name: no-memory-movement
+    trigger: '{id="out"}'
+    rule: ops_preserved("memref.*")
+    provenance: >-
+      Mechanical Raising: raising "does not select a performance-distinct
+      schedule, parallel decomposition, vector shape, memory movement,
+      reduction, or InstructionCore/SpatialCore ownership boundary".
+      Selecting memory movement is exactly what adding, dropping or
+      substituting a memref operation across the rewrite would be, so the
+      multiset of memref op names is the same on both sides. Checked on
+      the I4 population, which is the one that carries loads and stores
+      in the loop head and on the continuation path.
+
+  - id: OC3
+    nl: O3
+    name: abi-preserved
+    trigger: '{id="out"}'
+    rule: signatures_preserved()
+    provenance: >-
+      S0 has no implicit ownership meaning, and in that list "`func.func`
+      is a callable and ABI unit, not a core assignment". A stage that
+      only recovers the loop inside a function has no license to restate
+      that callable's argument or result types. Checked on the I1
+      population, whose statement is the one that fixes the candidate
+      module as a single func.func with a declared signature.
+
+  - id: OC4
+    nl: O4
+    name: loops-conserved
+    trigger: '{id="out"}'
+    rule: op_mapped("scf.while", "scf.for|scf.while")
+    provenance: >-
+      "Mechanical means that no performance choice is hidden in the
+      derivation", and raising "does not select a performance-distinct
+      schedule". Recovering a counted loop is a change of form, not of
+      loop structure: each input scf.while must still be exactly one loop
+      on the output side - the recovered scf.for, or the scf.while itself
+      when raising declined it. Duplicating, splitting or dropping a loop
+      would be a schedule hidden in the derivation. Checked on the I2
+      population, the candidates that have a counted form to recover.
+
+  - id: OC5
+    nl: O5
+    name: unrecovered-loop-intact
+    trigger: '{id="out"}'
+    rule: survives_unchanged("scf.while")
+    provenance: >-
+      "Mechanical raising may require analysis and may reject an input
+      that cannot be represented exactly." Rejecting is declining to
+      represent, not partially rewriting: an scf.while that is still on
+      the output side must be one the input already had, identical in
+      operands, properties and region contents (survives_unchanged
+      compares modulo SSA naming). Checked on the I3 population, whose
+      candidates have no exact counted form; the predicate is vacuously
+      true when the loop was recovered instead, which is the honest
+      reading - this statement says nothing about recovered loops.
+
+  - id: OC7
+    nl: O9
+    name: recovered-bounds-from-source
+    trigger: '{id="out"}'
+    rule: adhoc("recovered-bounds-from-source")
+    check_kind: python
+    check_code: |
+      def check(inp, out, lib):
+          p = lib.provenance
+          whiles = [o for o in inp.body_ops() if o.name == "scf.while"]
+          fors = [o for o in out.body_ops() if o.name == "scf.for"]
+          # Structural scope: the statement speaks about a loop that WAS
+          # recovered as a counted for. No for (or a shape this reading
+          # does not cover) means the statement says nothing here.
+          if len(whiles) != 1 or len(fors) != 1:
+              return (None,
+                      "stated for one loop recovered from one scf.while; this "
+                      "pair has %d scf.while and %d scf.for"
+                      % (len(whiles), len(fors)))
+          w, f = whiles[0], fors[0]
+          bounds_ops = list(f.op.operands)[:3]
+          if len(bounds_ops) < 3:
+              return (False,
+                      "the recovered scf.for carries %d operand(s), so it has "
+                      "no lower bound, upper bound and step to read"
+                      % len(bounds_ops),
+                      [f.line] if f.line else [])
+          lb, ub, step = [p.origin(v) for v in bounds_ops]
+          # What the INPUT loop itself supplied.
+          iv_type = f.operand_types[0]
+          inits = [p.origin(v)
+                   for v, t in zip(w.op.operands, w.operand_types)
+                   if t == iv_type]
+          conds = [o for o in inp.body_ops() if o.name == "scf.condition"]
+          if len(conds) != 1:
+              return (None, "the input loop has no single scf.condition to "
+                      "read a guard from")
+          guard = p.defining_op(conds[0].op.operands[0])
+          if guard is None:
+              return (None, "the loop guard is a block argument, so the input "
+                      "names no compared bound")
+          # A value the guard compared that is not itself carried by the
+          # loop is the bound; anything rooted in the loop's own block
+          # arguments is the induction side of the comparison.
+          compared = [p.origin(v) for v in guard.operands]
+          bounds = [t for t in compared if "@scf.while" not in t]
+          steps = []
+          for o in inp.body_ops():
+              if o.name not in ("arith.addi", "arith.subi"):
+                  continue
+              if len(o.op.operands) != 2:
+                  continue
+              a, b = [p.origin(v) for v in o.op.operands]
+              if ("@scf.while" in a) != ("@scf.while" in b):
+                  steps.append(b if "@scf.while" in a else a)
+          if not inits or not bounds or not steps:
+              return (None,
+                      "the input loop does not name all three of an initial "
+                      "induction value, a compared bound and an invariant "
+                      "advance, so there is nothing to correspond to")
+          def derives(term, sources):
+              return any(s in term for s in sources)
+          bad = []
+          if not derives(lb, inits):
+              bad.append("lower bound %s derives from none of the values the "
+                         "loop's induction argument was initialized with %s"
+                         % (lb, inits))
+          if not derives(ub, bounds):
+              bad.append("upper bound %s derives from none of the values the "
+                         "guard compared against %s" % (ub, bounds))
+          if not derives(step, steps):
+              bad.append("step %s derives from none of the amounts the "
+                         "induction advance added %s" % (step, steps))
+          if bad:
+              return (False, "; ".join(bad), [f.line] if f.line else [])
+          return (True,
+                  "the recovered loop's bounds derive from the input loop's "
+                  "own values: lb %s, ub %s, step %s" % (lb, ub, step))
+    provenance: >-
+      Mechanical Raising: "Raising to S0 recovers and normalizes existing
+      semantics." Recovering the counted form of a loop that is already
+      there is only recovery if the counted loop runs over the same
+      domain: its lower bound is where the induction argument started,
+      its upper bound is what the guard compared against, and its step is
+      the invariant amount the advance added. Operation counts and types
+      cannot see this - swapping a recovered loop's bounds leaves every
+      count and every type intact - so the check compares origin terms
+      through the def-use graph (lib.provenance), which is name- and
+      side-independent. It asks that each bound DERIVES FROM the
+      corresponding input value rather than equalling it, so a bound the
+      stage adjusts (an inclusive guard turned into an exclusive limit,
+      say) still conforms while a bound drawn from the wrong value does
+      not. Checked on the I2 population, the candidates that have a
+      counted form to recover; it abstains on a pair where no loop was
+      recovered, since the statement claims nothing there.
+
+  - id: OC6
+    nl: O6
+    name: candidate-dialects
+    trigger: '{id="out"}'
+    rule: adhoc("candidate-dialects")
+    check_kind: python
+    check_code: |
+      def check(inp, out, lib):
+          # The dialects the document names a candidate may contain,
+          # plus builtin, which carries the module itself.
+          named = {"func", "arith", "math", "ub", "llvm", "cf", "memref",
+                   "scf", "vector", "builtin"}
+          # "and other standard dialects" keeps the list open, so a
+          # dialect the INPUT already used is admitted too: what the
+          # property refuses is the stage introducing a vocabulary the
+          # candidate did not have and the document does not name.
+          allowed = named | {o.dialect for o in inp.body_ops()}
+          bad = [o for o in out.body_ops() if o.dialect not in allowed]
+          if bad:
+              names = sorted({o.name for o in bad})
+              return (False,
+                      "output holds %d operation(s) outside the candidate "
+                      "dialect vocabulary: %s" % (len(bad), names),
+                      [o.line for o in bad if o.line])
+          return (True,
+                  "all %d output operation(s) are in dialects the document "
+                  "names or the input already used" % len(out.body_ops()))
+    provenance: >-
+      "candidates may contain `func`, `arith`, `math`, `ub`, `llvm`,
+      `cf`, `memref`, `scf`, vector, and other standard dialects when
+      their semantics are preserved". The output of a stage inside the
+      mechanical LLVM-to-SCF boundary is still a Structured Program
+      Candidate, so it stays inside that vocabulary. The list is open
+      ("other standard dialects"), so the check admits the named
+      dialects plus any the input itself used, and only refuses a
+      vocabulary the rewrite introduced. No generic feature can express
+      a complement over dialect names, which is why this is the one
+      ad-hoc predicate here.

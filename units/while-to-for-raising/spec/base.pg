@@ -1,0 +1,45 @@
+// spec/base.pg -- shared IR well-formedness fragments for the
+// Structured Program Candidate population of the counted scf.while
+// uplift (--loom-scf-while-to-for).
+//
+// NEVER RUN ALONE. Every spec/gen/<statement id>.pg is compiled on top
+// of this file with its own text FIRST, so `start` always comes from
+// the statement's own generator and this file only supplies fragments.
+//
+// What lives here is fixed by IR well-formedness rather than by any one
+// statement's candidate shape:
+//   * the integer comparison forms a loop guard can present -- the
+//     documentation says mechanical raising "may structurize a CFG",
+//     and a structurized CFG hands the loop head whichever integer
+//     comparison the original branch used, so the guard form is a
+//     property of the frame, not of one candidate;
+//   * the typed zero initializers -- an arith.constant must state the
+//     type of the value it feeds, so a candidate that starts its
+//     induction value at zero and its carried value at zero needs one
+//     of each, at `index` and at the accumulator type the generator
+//     drew into ACCT; and
+//   * the function terminator, which returns the carried result at the
+//     type the func.func signature declares -- the documentation calls
+//     `func.func` "a callable and ABI unit", so the signature and the
+//     value returned through it have to agree in every candidate.
+//
+// Every candidate module the generators build is one func.func over
+// func, arith, memref and scf, which the documentation lists among the
+// dialects a Structured Program Candidate may contain.
+
+// The guard a structurized loop head can present. One comparison per
+// candidate loop, so this is a plain alternative rather than a state
+// variable: signed, unsigned and equality forms all occur.
+guard_pred: 'ne' | 'ult' | 'slt' | 'sle' | 'sgt' | 'uge';
+
+// A candidate whose induction value starts at zero materializes it as
+// an index-typed constant in the enclosing function.
+idx_zero: '  %c0 = arith.constant 0 : index\n';
+
+// The carried value's zero, at the accumulator type ACCT.
+acc_zero: '  %z = arith.constant 0 : ' [ACCT] '\n';
+
+// The ABI-visible terminator: the loop's carried result returned at the
+// result type the signature declares.
+acc_return: '  return %r#1 : ' [ACCT] '\n'
+            '}\n';

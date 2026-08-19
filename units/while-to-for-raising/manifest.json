@@ -1,0 +1,29 @@
+{
+  "created": 1787132680.7116714,
+  "exported_from": {
+    "workspace": "/var/lib/spectriad/campaigns/loom/reauthor-w2f-v2"
+  },
+  "intent_freeze": {
+    "frozen_at": 1787131105.3664293,
+    "intent_sha256": "bf9d50484b01391f841e35f7890e6e961e49f392e6e1bdba3a010c453d73cbf8",
+    "status": "frozen"
+  },
+  "notes": [
+    "spec-only re-author (schema 2): sequencing step 5 of the statement-hierarchy redesign"
+  ],
+  "runner": {
+    "declared": true,
+    "env": "SPECTRIAD_LOOM_RAISE_OPT"
+  },
+  "runtime_version": "0.2.0",
+  "schema": 2,
+  "seeds": {
+    "count": 0,
+    "derived_from": null,
+    "note": "no target-run state with a matching spec_hash was available on the exporting machine; the corpus is honestly empty"
+  },
+  "spec_hash": "f73bcee3694322c9",
+  "subject_repository": "PolyArch/loom",
+  "subject_revision": "75f51bf0ef00e990364c2ff69b8b506094917575",
+  "unit": "while-to-for-raising"
+}

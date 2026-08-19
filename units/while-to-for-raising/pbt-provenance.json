@@ -1,0 +1,283 @@
+{
+  "schema": 1,
+  "unit": "while-to-for-raising",
+  "workspace": "/var/lib/spectriad/campaigns/loom/reauthor-w2f-v2",
+  "created": 1787132667.0729544,
+  "properties": [
+    {
+      "id": "IC1",
+      "side": "input",
+      "name": "candidate-module",
+      "statement": {
+        "id": "I1",
+        "text": "every generated input is a Structured Program Candidate module: one func.func whose body uses only standard dialects the document names (func, arith, memref, scf) and which carries exactly one serial scf.while loop",
+        "content_sha256": "211f2d521ee8dc8faeeb9b1d12d89417056afe06f1df8033b835de3d5be6c05e"
+      },
+      "derived_from": {
+        "column": "docs",
+        "links": [
+          "https://github.com/PolyArch/loom/blob/75f51bf0ef00e990364c2ff69b8b506094917575/docs/spec-compiler-part-2-scf.md#L1-L42"
+        ],
+        "content_sha256": "e5da7585f3a87c736bfa70c0a573b8b560bd8ed1416405e4018f43fc25663706"
+      },
+      "code_under_test": {
+        "links": [
+          "https://github.com/PolyArch/loom/blob/75f51bf0ef00e990364c2ff69b8b506094917575/lib/Frontend/Raising/SCFWhileToForPass.cpp#L1-L47",
+          "https://github.com/PolyArch/loom/blob/75f51bf0ef00e990364c2ff69b8b506094917575/lib/Frontend/Raising/SCFWhileToForPass.cpp#L60-L349"
+        ],
+        "content_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "executable_sha256": "f4707cb505217c59b673540778d74c700240c8969f1f732ff3606002b595c26c"
+    },
+    {
+      "id": "IC2",
+      "side": "input",
+      "name": "counted-candidate",
+      "statement": {
+        "id": "I2",
+        "text": "the population includes candidates whose loop has a counted form to recover: an induction value advanced by a loop-invariant step (a function argument or a constant) and guarded against a loop-invariant bound, with the advance placed either in the loop head or on the continuation path, the two placements a structurized CFG can present for one counted loop",
+        "content_sha256": "5435c152890576e38b085c3e461ceca8f32db8f09de3daa8e67590a21923de66"
+      },
+      "derived_from": {
+        "column": "docs",
+        "links": [
+          "https://github.com/PolyArch/loom/blob/75f51bf0ef00e990364c2ff69b8b506094917575/docs/spec-compiler-part-2-scf.md#L1-L42"
+        ],
+        "content_sha256": "e5da7585f3a87c736bfa70c0a573b8b560bd8ed1416405e4018f43fc25663706"
+      },
+      "code_under_test": {
+        "links": [
+          "https://github.com/PolyArch/loom/blob/75f51bf0ef00e990364c2ff69b8b506094917575/lib/Frontend/Raising/SCFWhileToForPass.cpp#L1-L47",
+          "https://github.com/PolyArch/loom/blob/75f51bf0ef00e990364c2ff69b8b506094917575/lib/Frontend/Raising/SCFWhileToForPass.cpp#L60-L349"
+        ],
+        "content_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "executable_sha256": "e1c7b3e5e3308e7da8c13e3d18ff98ce6dca1e72e6af9a616518c2aea7c8bebb"
+    },
+    {
+      "id": "IC3",
+      "side": "input",
+      "name": "unrepresentable-candidate",
+      "statement": {
+        "id": "I3",
+        "text": "the population also includes candidates with no exact counted form - the continuation decided by a value loaded from memory, a step read from memory on every iteration, or extra state carried out through the loop condition that the continuation path does not carry back - so inputs on the far side of what raising can represent exactly are generated too",
+        "content_sha256": "de6439cefc222f116154540654657e9d5f903c349c4a5555dc2b28b52b312bbe"
+      },
+      "derived_from": {
+        "column": "docs",
+        "links": [
+          "https://github.com/PolyArch/loom/blob/75f51bf0ef00e990364c2ff69b8b506094917575/docs/spec-compiler-part-2-scf.md#L1-L42"
+        ],
+        "content_sha256": "e5da7585f3a87c736bfa70c0a573b8b560bd8ed1416405e4018f43fc25663706"
+      },
+      "code_under_test": {
+        "links": [
+          "https://github.com/PolyArch/loom/blob/75f51bf0ef00e990364c2ff69b8b506094917575/lib/Frontend/Raising/SCFWhileToForPass.cpp#L1-L47",
+          "https://github.com/PolyArch/loom/blob/75f51bf0ef00e990364c2ff69b8b506094917575/lib/Frontend/Raising/SCFWhileToForPass.cpp#L60-L349"
+        ],
+        "content_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "executable_sha256": "b2c58ba33b0c22f8a63b6cb7959c22717d80002d22540bd0d3cfbffa40ea268b"
+    },
+    {
+      "id": "IC4",
+      "side": "input",
+      "name": "memory-shape-candidate",
+      "statement": {
+        "id": "I4",
+        "text": "the population varies local-memory shape: candidates load from and store to memref memory inside the loop head and on the loop's continuation path, in place and across two buffers, since that shape by itself is not supposed to change how the stage treats the candidate",
+        "content_sha256": "5440c096d5c603b62db087474f231ab07f0c983aaa1926d27bc826b5748c1245"
+      },
+      "derived_from": {
+        "column": "docs",
+        "links": [
+          "https://github.com/PolyArch/loom/blob/75f51bf0ef00e990364c2ff69b8b506094917575/docs/spec-compiler-part-2-scf.md#L1-L42"
+        ],
+        "content_sha256": "e5da7585f3a87c736bfa70c0a573b8b560bd8ed1416405e4018f43fc25663706"
+      },
+      "code_under_test": {
+        "links": [
+          "https://github.com/PolyArch/loom/blob/75f51bf0ef00e990364c2ff69b8b506094917575/lib/Frontend/Raising/SCFWhileToForPass.cpp#L1-L47",
+          "https://github.com/PolyArch/loom/blob/75f51bf0ef00e990364c2ff69b8b506094917575/lib/Frontend/Raising/SCFWhileToForPass.cpp#L60-L349"
+        ],
+        "content_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "executable_sha256": "8989955bb31ee6d29a266d855044767a3e9ba8050b59bd832cea509c8656497c"
+    },
+    {
+      "id": "OC1",
+      "side": "output",
+      "name": "serial-loop-preserved",
+      "statement": {
+        "id": "O1",
+        "text": "the loop the output presents is still serial: the rewrite introduces no parallel loop construct (scf.parallel, scf.forall), because only a later typed decision, which mechanical raising is not, may make a recovered loop parallel",
+        "content_sha256": "66cf05362f058ad05cb766465e91abd8c443c8e5ac715ccf2d343a03f5b9f148"
+      },
+      "derived_from": {
+        "column": "docs",
+        "links": [
+          "https://github.com/PolyArch/loom/blob/75f51bf0ef00e990364c2ff69b8b506094917575/docs/spec-compiler-part-2-scf.md#L1-L42"
+        ],
+        "content_sha256": "e5da7585f3a87c736bfa70c0a573b8b560bd8ed1416405e4018f43fc25663706"
+      },
+      "code_under_test": {
+        "links": [
+          "https://github.com/PolyArch/loom/blob/75f51bf0ef00e990364c2ff69b8b506094917575/lib/Frontend/Raising/SCFWhileToForPass.cpp#L1-L47",
+          "https://github.com/PolyArch/loom/blob/75f51bf0ef00e990364c2ff69b8b506094917575/lib/Frontend/Raising/SCFWhileToForPass.cpp#L60-L349"
+        ],
+        "content_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "executable_sha256": "640ad1cc90b4edd760e748d6a51dcc5c55e3c254da8e338720e5c63291de322c"
+    },
+    {
+      "id": "OC2",
+      "side": "output",
+      "name": "no-memory-movement",
+      "statement": {
+        "id": "O2",
+        "text": "the rewrite selects no memory movement: the multiset of memref operations in the output is identical to the input's, so no load or store is added, dropped or turned into a different memory operation by recovering the loop",
+        "content_sha256": "6c89a2e78bc2657cd97872f6c951487044c0401c13140715fffa29c9177d6f6e"
+      },
+      "derived_from": {
+        "column": "docs",
+        "links": [
+          "https://github.com/PolyArch/loom/blob/75f51bf0ef00e990364c2ff69b8b506094917575/docs/spec-compiler-part-2-scf.md#L1-L42"
+        ],
+        "content_sha256": "e5da7585f3a87c736bfa70c0a573b8b560bd8ed1416405e4018f43fc25663706"
+      },
+      "code_under_test": {
+        "links": [
+          "https://github.com/PolyArch/loom/blob/75f51bf0ef00e990364c2ff69b8b506094917575/lib/Frontend/Raising/SCFWhileToForPass.cpp#L1-L47",
+          "https://github.com/PolyArch/loom/blob/75f51bf0ef00e990364c2ff69b8b506094917575/lib/Frontend/Raising/SCFWhileToForPass.cpp#L60-L349"
+        ],
+        "content_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "executable_sha256": "0ecdfdf25a803442abd1fd4fc30183d630286da5258dbd3ea167ce2ea924dd0a"
+    },
+    {
+      "id": "OC3",
+      "side": "output",
+      "name": "abi-preserved",
+      "statement": {
+        "id": "O3",
+        "text": "every func.func keeps the argument and result types it had: recovering a loop inside a function is not a change to the callable and ABI unit that encloses it",
+        "content_sha256": "77b4ff51a0668a4ee40008dded18124d8b3899b9ccc7b12f6bd8d4c078817327"
+      },
+      "derived_from": {
+        "column": "docs",
+        "links": [
+          "https://github.com/PolyArch/loom/blob/75f51bf0ef00e990364c2ff69b8b506094917575/docs/spec-compiler-part-2-scf.md#L1-L42"
+        ],
+        "content_sha256": "e5da7585f3a87c736bfa70c0a573b8b560bd8ed1416405e4018f43fc25663706"
+      },
+      "code_under_test": {
+        "links": [
+          "https://github.com/PolyArch/loom/blob/75f51bf0ef00e990364c2ff69b8b506094917575/lib/Frontend/Raising/SCFWhileToForPass.cpp#L1-L47",
+          "https://github.com/PolyArch/loom/blob/75f51bf0ef00e990364c2ff69b8b506094917575/lib/Frontend/Raising/SCFWhileToForPass.cpp#L60-L349"
+        ],
+        "content_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "executable_sha256": "078720d1b80b3a18533194ecb18b8c7bd0a5df1c46901b99bcb21970a0bc4197"
+    },
+    {
+      "id": "OC4",
+      "side": "output",
+      "name": "loops-conserved",
+      "statement": {
+        "id": "O4",
+        "text": "no performance choice is hidden in the derivation: each scf.while of the input is accounted for by exactly one loop operation in the output - the recovered scf.for, or the original scf.while when the loop was not recovered - and no loop is duplicated, split or dropped",
+        "content_sha256": "36fe2303aae91673a203b427c69f39ac07f858bf97a247264ad54b8f20f49efd"
+      },
+      "derived_from": {
+        "column": "docs",
+        "links": [
+          "https://github.com/PolyArch/loom/blob/75f51bf0ef00e990364c2ff69b8b506094917575/docs/spec-compiler-part-2-scf.md#L1-L42"
+        ],
+        "content_sha256": "e5da7585f3a87c736bfa70c0a573b8b560bd8ed1416405e4018f43fc25663706"
+      },
+      "code_under_test": {
+        "links": [
+          "https://github.com/PolyArch/loom/blob/75f51bf0ef00e990364c2ff69b8b506094917575/lib/Frontend/Raising/SCFWhileToForPass.cpp#L1-L47",
+          "https://github.com/PolyArch/loom/blob/75f51bf0ef00e990364c2ff69b8b506094917575/lib/Frontend/Raising/SCFWhileToForPass.cpp#L60-L349"
+        ],
+        "content_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "executable_sha256": "c2610bc428fc000159ea4dd8651dd8b401d620a73ab015e6dc6b4c7e2056cbd0"
+    },
+    {
+      "id": "OC5",
+      "side": "output",
+      "name": "unrecovered-loop-intact",
+      "statement": {
+        "id": "O5",
+        "text": "a loop the stage does not represent as a counted loop is left exactly as it was: every scf.while still in the output is one the input already contained, unchanged in its operands, properties and region contents",
+        "content_sha256": "6ec57940abb3ae3fbdaa904a784ce6a89c7fc5bbea6d42e4b51147daf065464d"
+      },
+      "derived_from": {
+        "column": "docs",
+        "links": [
+          "https://github.com/PolyArch/loom/blob/75f51bf0ef00e990364c2ff69b8b506094917575/docs/spec-compiler-part-2-scf.md#L1-L42"
+        ],
+        "content_sha256": "e5da7585f3a87c736bfa70c0a573b8b560bd8ed1416405e4018f43fc25663706"
+      },
+      "code_under_test": {
+        "links": [
+          "https://github.com/PolyArch/loom/blob/75f51bf0ef00e990364c2ff69b8b506094917575/lib/Frontend/Raising/SCFWhileToForPass.cpp#L1-L47",
+          "https://github.com/PolyArch/loom/blob/75f51bf0ef00e990364c2ff69b8b506094917575/lib/Frontend/Raising/SCFWhileToForPass.cpp#L60-L349"
+        ],
+        "content_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "executable_sha256": "70a40dbfe95dffd2b6c6eb100947d6b55e30df538ee96f8e368e79d4d6aeaf66"
+    },
+    {
+      "id": "OC7",
+      "side": "output",
+      "name": "recovered-bounds-from-source",
+      "statement": {
+        "id": "O9",
+        "text": "a loop recovered as a counted scf.for is the loop the input already had: the for's lower bound derives from the value the while loop's induction argument was initialized with, its upper bound from the value the loop guard compared against, and its step from the invariant amount the induction advance added - recovering existing semantics is not free to draw a bound from somewhere else",
+        "content_sha256": "456afa1a22fd8c671c97341bfeeeda7ec0860f701655101bba7fca449a9117b0"
+      },
+      "derived_from": {
+        "column": "docs",
+        "links": [
+          "https://github.com/PolyArch/loom/blob/75f51bf0ef00e990364c2ff69b8b506094917575/docs/spec-compiler-part-2-scf.md#L1-L42"
+        ],
+        "content_sha256": "e5da7585f3a87c736bfa70c0a573b8b560bd8ed1416405e4018f43fc25663706"
+      },
+      "code_under_test": {
+        "links": [
+          "https://github.com/PolyArch/loom/blob/75f51bf0ef00e990364c2ff69b8b506094917575/lib/Frontend/Raising/SCFWhileToForPass.cpp#L1-L47",
+          "https://github.com/PolyArch/loom/blob/75f51bf0ef00e990364c2ff69b8b506094917575/lib/Frontend/Raising/SCFWhileToForPass.cpp#L60-L349"
+        ],
+        "content_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "executable_sha256": "dfba21687201929316a0bbe79697921eba478006fc1a57f0e5b624e918f61864"
+    },
+    {
+      "id": "OC6",
+      "side": "output",
+      "name": "candidate-dialects",
+      "statement": {
+        "id": "O6",
+        "text": "the output is still a Structured Program Candidate: every operation in it belongs to one of the standard dialects the document names, or to a dialect the input already used, so recovering a loop introduces no operation outside the candidate vocabulary",
+        "content_sha256": "33ff64d062a9adc6cdf1b5ef03a1d30d2a2e17e62ba3c1827e66ac172bbda5c1"
+      },
+      "derived_from": {
+        "column": "docs",
+        "links": [
+          "https://github.com/PolyArch/loom/blob/75f51bf0ef00e990364c2ff69b8b506094917575/docs/spec-compiler-part-2-scf.md#L1-L42"
+        ],
+        "content_sha256": "e5da7585f3a87c736bfa70c0a573b8b560bd8ed1416405e4018f43fc25663706"
+      },
+      "code_under_test": {
+        "links": [
+          "https://github.com/PolyArch/loom/blob/75f51bf0ef00e990364c2ff69b8b506094917575/lib/Frontend/Raising/SCFWhileToForPass.cpp#L1-L47",
+          "https://github.com/PolyArch/loom/blob/75f51bf0ef00e990364c2ff69b8b506094917575/lib/Frontend/Raising/SCFWhileToForPass.cpp#L60-L349"
+        ],
+        "content_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "executable_sha256": "b0e90c29978b0ca8f62a47a67309a3c0074beb38ed7c814f93ca4222e3e957ed"
+    }
+  ]
+}

@@ -1,0 +1,66 @@
+// spec/gen/I3.pg -- generator for statement I3
+// (unrepresentable-candidate).
+//
+// I3: the population also includes candidates that have no exact
+// counted form -- the continuation decided by a value loaded from
+// memory, a step read from memory on every iteration, or state carried
+// out through the loop condition that the continuation path does not
+// carry back. The document says mechanical raising "may reject an input
+// that cannot be represented exactly", so the population has to contain
+// inputs on that side of the line as well.
+//
+// Composed over spec/base.pg.
+
+start: {new ACCT = random.choice(['i32', 'i64'])} u_candidate;
+
+u_candidate: u_data_dep | u_dyn_step | u_extra_state;
+
+// The continuation is decided by a value loaded from memory, so no
+// trip count is derivable from the loop head.
+u_data_dep: 'func.func @cand_data_dep(%buf: memref<?x' [ACCT] '>, %init: ' [ACCT] ') -> ' [ACCT] ' {\n'
+            idx_zero
+            '  %c1 = arith.constant 1 : index\n'
+            '  %r:2 = scf.while (%iv = %c0, %acc = %init) : (index, ' [ACCT] ') -> (index, ' [ACCT] ') {\n'
+            '    %v = memref.load %buf[%iv] : memref<?x' [ACCT] '>\n'
+            '    %sum = arith.addi %acc, %v : ' [ACCT] '\n'
+            '    %cond = arith.cmpi ' guard_pred ', %v, %acc : ' [ACCT] '\n'
+            '    %iv_next = arith.addi %iv, %c1 : index\n'
+            '    scf.condition(%cond) %iv_next, %sum : index, ' [ACCT] '\n'
+            '  } do {\n'
+            '  ^bb0(%ivb: index, %accb: ' [ACCT] '):\n'
+            '    scf.yield %ivb, %accb : index, ' [ACCT] '\n'
+            '  }\n'
+            acc_return;
+
+// The guard is a plain comparison against a loop-invariant bound, but
+// the step is loaded from memory on every iteration, so the induction
+// value advances by an amount no counted form can name.
+u_dyn_step: 'func.func @cand_dyn_step(%sbuf: memref<?xindex>, %n: index, %init: ' [ACCT] ') -> ' [ACCT] ' {\n'
+            idx_zero
+            '  %r:2 = scf.while (%iv = %c0, %acc = %init) : (index, ' [ACCT] ') -> (index, ' [ACCT] ') {\n'
+            '    %s = memref.load %sbuf[%iv] : memref<?xindex>\n'
+            '    %sum = arith.addi %acc, %acc : ' [ACCT] '\n'
+            '    %iv_next = arith.addi %iv, %s : index\n'
+            '    %cond = arith.cmpi ' guard_pred ', %iv_next, %n : index\n'
+            '    scf.condition(%cond) %iv_next, %sum : index, ' [ACCT] '\n'
+            '  } do {\n'
+            '  ^bb0(%ivb: index, %accb: ' [ACCT] '):\n'
+            '    scf.yield %ivb, %accb : index, ' [ACCT] '\n'
+            '  }\n'
+            acc_return;
+
+// The loop carries a third value out through its condition that the
+// continuation path does not carry back -- state a counted loop form
+// has no slot for.
+u_extra_state: 'func.func @cand_extra_state(%n: index, %step: index, %init: ' [ACCT] ') -> ' [ACCT] ' {\n'
+               idx_zero
+               '  %r:3 = scf.while (%iv = %c0, %acc = %init) : (index, ' [ACCT] ') -> (index, ' [ACCT] ', i1) {\n'
+               '    %sum = arith.addi %acc, %acc : ' [ACCT] '\n'
+               '    %iv_next = arith.addi %iv, %step : index\n'
+               '    %cond = arith.cmpi ' guard_pred ', %iv_next, %n : index\n'
+               '    scf.condition(%cond) %iv_next, %sum, %cond : index, ' [ACCT] ', i1\n'
+               '  } do {\n'
+               '  ^bb0(%ivb: index, %accb: ' [ACCT] ', %flag: i1):\n'
+               '    scf.yield %ivb, %accb : index, ' [ACCT] '\n'
+               '  }\n'
+               acc_return;

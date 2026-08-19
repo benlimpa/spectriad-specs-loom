@@ -1,0 +1,190 @@
+# Structured natural-language statements for the counted scf.while
+# uplift to scf.for (--loom-scf-while-to-for, SCFWhileToForPass).
+#
+# SOURCE: sources/docs.md, the mined excerpt of
+# docs/spec-compiler-part-2-scf.md ("Structured Compiler Frontend",
+# title/scope and "Mechanical Raising"). Found BY CONCEPT: this pass is
+# a mechanical LLVM-to-SCF raising step that recovers a counted loop,
+# and that document opens by saying it "owns Loom's mechanical
+# LLVM-to-SCF boundary and the Structured Program Candidate
+# optimization contract". It is the architectural document for the
+# STAGE, not a description of this pass: it names no loop guard form,
+# no carried-arity rule and no list of shapes the raising step refuses.
+#
+# Everything below therefore states stage-level facts, and every
+# statement holds whichever way a particular candidate is treated. The
+# document says raising "may" recover counted loops and "may reject an
+# input that cannot be represented exactly", so no statement here
+# claims that a given candidate IS raised; the properties are the ones
+# that hold both when the loop is recovered and when it is left alone.
+statements:
+  # ---------------- input side: the candidate population --------------
+  - id: I1
+    side: input
+    quantifier: for every generated module
+    text: >-
+      every generated input is a Structured Program Candidate module: one
+      func.func whose body uses only standard dialects the document names
+      (func, arith, memref, scf) and which carries exactly one serial
+      scf.while loop
+    path: docs/spec-compiler-part-2-scf.md
+    source_quote: "The SCF-stage name describes the primary structured optimization surface; candidates may contain `func`, `arith`, `math`, `ub`, `llvm`, `cf`, `memref`, `scf`, vector, and other standard dialects when their semantics are preserved."
+
+  - id: I2
+    side: input
+    quantifier: for every generated module
+    text: >-
+      the population includes candidates whose loop has a counted form to
+      recover: an induction value advanced by a loop-invariant step (a
+      function argument or a constant) and guarded against a
+      loop-invariant bound, with the advance placed either in the loop
+      head or on the continuation path, the two placements a structurized
+      CFG can present for one counted loop
+    path: docs/spec-compiler-part-2-scf.md
+    source_quote: "It may structurize a CFG, recover counted loops, canonicalize types, and derive exact target facts needed to interpret LLVM IR."
+
+  - id: I3
+    side: input
+    quantifier: for every generated module
+    text: >-
+      the population also includes candidates with no exact counted form
+      - the continuation decided by a value loaded from memory, a step
+      read from memory on every iteration, or extra state carried out
+      through the loop condition that the continuation path does not
+      carry back - so inputs on the far side of what raising can
+      represent exactly are generated too
+    path: docs/spec-compiler-part-2-scf.md
+    source_quote: "Mechanical raising may require analysis and may reject an input that cannot be represented exactly."
+
+  - id: I4
+    side: input
+    quantifier: for every generated module
+    text: >-
+      the population varies local-memory shape: candidates load from and
+      store to memref memory inside the loop head and on the loop's
+      continuation path, in place and across two buffers, since that
+      shape by itself is not supposed to change how the stage treats the
+      candidate
+    path: docs/spec-compiler-part-2-scf.md
+    source_quote: "function, loop, local-memory, or source-region shape never commits acceleration by itself."
+
+  # ---------------- output side: what the stage owes ------------------
+  - id: O1
+    side: output
+    quantifier: for every produced module
+    text: >-
+      the loop the output presents is still serial: the rewrite
+      introduces no parallel loop construct (scf.parallel, scf.forall),
+      because only a later typed decision, which mechanical raising is
+      not, may make a recovered loop parallel
+    path: docs/spec-compiler-part-2-scf.md
+    source_quote: "a recovered serial loop remains serial until a typed decision transforms it;"
+
+  - id: O2
+    side: output
+    generator: I4
+    quantifier: for every produced module whose candidate carries memory operations
+    text: >-
+      the rewrite selects no memory movement: the multiset of memref
+      operations in the output is identical to the input's, so no load or
+      store is added, dropped or turned into a different memory operation
+      by recovering the loop
+    path: docs/spec-compiler-part-2-scf.md
+    source_quote: "It does not select a performance-distinct schedule, parallel decomposition, vector shape, memory movement, reduction, or InstructionCore/SpatialCore ownership boundary."
+
+  - id: O3
+    side: output
+    generator: I1
+    quantifier: for every produced module
+    text: >-
+      every func.func keeps the argument and result types it had:
+      recovering a loop inside a function is not a change to the callable
+      and ABI unit that encloses it
+    path: docs/spec-compiler-part-2-scf.md
+    source_quote: "`func.func` is a callable and ABI unit, not a core assignment;"
+
+  - id: O4
+    side: output
+    generator: I2
+    quantifier: for every produced module whose candidate has a counted form
+    text: >-
+      no performance choice is hidden in the derivation: each scf.while of
+      the input is accounted for by exactly one loop operation in the
+      output - the recovered scf.for, or the original scf.while when the
+      loop was not recovered - and no loop is duplicated, split or
+      dropped
+    path: docs/spec-compiler-part-2-scf.md
+    source_quote: "Mechanical means that no performance choice is hidden in the derivation, not that the implementation is trivial."
+
+  - id: O5
+    side: output
+    generator: I3
+    quantifier: for every produced module whose candidate has no exact counted form
+    text: >-
+      a loop the stage does not represent as a counted loop is left
+      exactly as it was: every scf.while still in the output is one the
+      input already contained, unchanged in its operands, properties and
+      region contents
+    path: docs/spec-compiler-part-2-scf.md
+    source_quote: "Mechanical raising may require analysis and may reject an input that cannot be represented exactly."
+
+  - id: O6
+    side: output
+    quantifier: for every produced module
+    text: >-
+      the output is still a Structured Program Candidate: every operation
+      in it belongs to one of the standard dialects the document names,
+      or to a dialect the input already used, so recovering a loop
+      introduces no operation outside the candidate vocabulary
+    path: docs/spec-compiler-part-2-scf.md
+    source_quote: "The SCF-stage name describes the primary structured optimization surface; candidates may contain `func`, `arith`, `math`, `ub`, `llvm`, `cf`, `memref`, `scf`, vector, and other standard dialects when their semantics are preserved."
+
+  - id: O9
+    side: output
+    generator: I2
+    quantifier: for every produced module whose candidate loop was recovered as a counted scf.for
+    text: >-
+      a loop recovered as a counted scf.for is the loop the input already
+      had: the for's lower bound derives from the value the while loop's
+      induction argument was initialized with, its upper bound from the
+      value the loop guard compared against, and its step from the
+      invariant amount the induction advance added - recovering existing
+      semantics is not free to draw a bound from somewhere else
+    path: docs/spec-compiler-part-2-scf.md
+    source_quote: "Raising to S0 recovers and normalizes existing semantics."
+
+  - id: O7
+    side: output
+    status: unformalized
+    quantifier: for every produced module
+    text: >-
+      the output commits no ownership meaning: nothing the stage emits
+      assigns the recovered loop, or the function around it, to an
+      InstructionCore or SpatialCore
+    note: >-
+      unformalized. The document states that S0 carries no implicit
+      ownership meaning, but it names no IR carrier - attribute,
+      operation or type - through which an ownership or core assignment
+      would be observable, so there is nothing in an (input, output) pair
+      a property could read. Guessing a carrier would be a claim the
+      documentation does not support, so this is recorded as a spec gap
+      instead.
+    path: docs/spec-compiler-part-2-scf.md
+    source_quote: "S0 has no implicit ownership meaning:"
+
+  - id: O8
+    side: output
+    status: unformalized
+    quantifier: for every produced module
+    text: >-
+      source hints and provenance that reach the stage stay analysis
+      inputs: the rewrite does not turn a hint it read into a committed
+      choice in the output
+    note: >-
+      unformalized. The document distinguishes a hint that was read from
+      a choice that was committed, but names no attribute or other IR
+      carrier for either, and the mined text describes no operation the
+      stage would emit to commit one. No property over the observed pair
+      can tell the two apart, so this is recorded as a spec gap.
+    path: docs/spec-compiler-part-2-scf.md
+    source_quote: "source hints and provenance are analysis inputs, not committed choices; and"

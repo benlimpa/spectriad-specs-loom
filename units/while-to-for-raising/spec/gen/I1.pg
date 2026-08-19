@@ -1,0 +1,48 @@
+// spec/gen/I1.pg -- generator for statement I1 (candidate-module).
+//
+// I1: every generated input is a Structured Program Candidate module --
+// one func.func whose body uses only standard dialects the document
+// names (func, arith, memref, scf) and which carries exactly one serial
+// scf.while loop.
+//
+// Composed over spec/base.pg, which supplies the guard forms, the typed
+// zero initializers and the ABI-visible terminator.
+
+start: {new ACCT = random.choice(['i32', 'i64'])} m_candidate;
+
+// Two module shapes, both one function and one loop: the difference is
+// only whether the candidate touches memory, which the document treats
+// as one more dialect a candidate may contain rather than as a
+// different kind of program.
+m_candidate: m_scalar | m_memref;
+
+// A candidate whose whole state is carried in loop arguments: bounds
+// and step arrive through the ABI, nothing is read from memory.
+m_scalar: 'func.func @cand_scalar(%lb: index, %n: index, %step: index, %init: ' [ACCT] ') -> ' [ACCT] ' {\n'
+          '  %r:2 = scf.while (%iv = %lb, %acc = %init) : (index, ' [ACCT] ') -> (index, ' [ACCT] ') {\n'
+          '    %sum = arith.addi %acc, %acc : ' [ACCT] '\n'
+          '    %iv_next = arith.addi %iv, %step : index\n'
+          '    %cond = arith.cmpi ' guard_pred ', %iv_next, %n : index\n'
+          '    scf.condition(%cond) %iv_next, %sum : index, ' [ACCT] '\n'
+          '  } do {\n'
+          '  ^bb0(%ivb: index, %accb: ' [ACCT] '):\n'
+          '    scf.yield %ivb, %accb : index, ' [ACCT] '\n'
+          '  }\n'
+          acc_return;
+
+// The same module shape with a memref operand: the loop reads the
+// buffer at its induction value and accumulates.
+m_memref: 'func.func @cand_memref(%buf: memref<?x' [ACCT] '>, %n: index, %step: index) -> ' [ACCT] ' {\n'
+          idx_zero
+          acc_zero
+          '  %r:2 = scf.while (%iv = %c0, %acc = %z) : (index, ' [ACCT] ') -> (index, ' [ACCT] ') {\n'
+          '    %v = memref.load %buf[%iv] : memref<?x' [ACCT] '>\n'
+          '    %sum = arith.addi %acc, %v : ' [ACCT] '\n'
+          '    %iv_next = arith.addi %iv, %step : index\n'
+          '    %cond = arith.cmpi ' guard_pred ', %iv_next, %n : index\n'
+          '    scf.condition(%cond) %iv_next, %sum : index, ' [ACCT] '\n'
+          '  } do {\n'
+          '  ^bb0(%ivb: index, %accb: ' [ACCT] '):\n'
+          '    scf.yield %ivb, %accb : index, ' [ACCT] '\n'
+          '  }\n'
+          acc_return;

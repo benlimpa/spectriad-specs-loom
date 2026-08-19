@@ -1,0 +1,115 @@
+{
+  "frozen_at": 1787131105.3664293,
+  "intent_sha256": "bf9d50484b01391f841e35f7890e6e961e49f392e6e1bdba3a010c453d73cbf8",
+  "schema": 2,
+  "source": "docs",
+  "source_file": "sources/docs.md",
+  "source_sha256": "e5da7585f3a87c736bfa70c0a573b8b560bd8ed1416405e4018f43fc25663706",
+  "statements": [
+    {
+      "id": "I1",
+      "path": "docs/spec-compiler-part-2-scf.md",
+      "quantifier": "for every generated module",
+      "side": "input",
+      "source_quote": "The SCF-stage name describes the primary structured optimization surface; candidates may contain `func`, `arith`, `math`, `ub`, `llvm`, `cf`, `memref`, `scf`, vector, and other standard dialects when their semantics are preserved.",
+      "text": "every generated input is a Structured Program Candidate module: one func.func whose body uses only standard dialects the document names (func, arith, memref, scf) and which carries exactly one serial scf.while loop"
+    },
+    {
+      "id": "I2",
+      "path": "docs/spec-compiler-part-2-scf.md",
+      "quantifier": "for every generated module",
+      "side": "input",
+      "source_quote": "It may structurize a CFG, recover counted loops, canonicalize types, and derive exact target facts needed to interpret LLVM IR.",
+      "text": "the population includes candidates whose loop has a counted form to recover: an induction value advanced by a loop-invariant step (a function argument or a constant) and guarded against a loop-invariant bound, with the advance placed either in the loop head or on the continuation path, the two placements a structurized CFG can present for one counted loop"
+    },
+    {
+      "id": "I3",
+      "path": "docs/spec-compiler-part-2-scf.md",
+      "quantifier": "for every generated module",
+      "side": "input",
+      "source_quote": "Mechanical raising may require analysis and may reject an input that cannot be represented exactly.",
+      "text": "the population also includes candidates with no exact counted form - the continuation decided by a value loaded from memory, a step read from memory on every iteration, or extra state carried out through the loop condition that the continuation path does not carry back - so inputs on the far side of what raising can represent exactly are generated too"
+    },
+    {
+      "id": "I4",
+      "path": "docs/spec-compiler-part-2-scf.md",
+      "quantifier": "for every generated module",
+      "side": "input",
+      "source_quote": "function, loop, local-memory, or source-region shape never commits acceleration by itself.",
+      "text": "the population varies local-memory shape: candidates load from and store to memref memory inside the loop head and on the loop's continuation path, in place and across two buffers, since that shape by itself is not supposed to change how the stage treats the candidate"
+    },
+    {
+      "id": "O1",
+      "path": "docs/spec-compiler-part-2-scf.md",
+      "quantifier": "for every produced module",
+      "side": "output",
+      "source_quote": "a recovered serial loop remains serial until a typed decision transforms it;",
+      "text": "the loop the output presents is still serial: the rewrite introduces no parallel loop construct (scf.parallel, scf.forall), because only a later typed decision, which mechanical raising is not, may make a recovered loop parallel"
+    },
+    {
+      "id": "O2",
+      "path": "docs/spec-compiler-part-2-scf.md",
+      "quantifier": "for every produced module whose candidate carries memory operations",
+      "side": "output",
+      "source_quote": "It does not select a performance-distinct schedule, parallel decomposition, vector shape, memory movement, reduction, or InstructionCore/SpatialCore ownership boundary.",
+      "text": "the rewrite selects no memory movement: the multiset of memref operations in the output is identical to the input's, so no load or store is added, dropped or turned into a different memory operation by recovering the loop"
+    },
+    {
+      "id": "O3",
+      "path": "docs/spec-compiler-part-2-scf.md",
+      "quantifier": "for every produced module",
+      "side": "output",
+      "source_quote": "`func.func` is a callable and ABI unit, not a core assignment;",
+      "text": "every func.func keeps the argument and result types it had: recovering a loop inside a function is not a change to the callable and ABI unit that encloses it"
+    },
+    {
+      "id": "O4",
+      "path": "docs/spec-compiler-part-2-scf.md",
+      "quantifier": "for every produced module whose candidate has a counted form",
+      "side": "output",
+      "source_quote": "Mechanical means that no performance choice is hidden in the derivation, not that the implementation is trivial.",
+      "text": "no performance choice is hidden in the derivation: each scf.while of the input is accounted for by exactly one loop operation in the output - the recovered scf.for, or the original scf.while when the loop was not recovered - and no loop is duplicated, split or dropped"
+    },
+    {
+      "id": "O5",
+      "path": "docs/spec-compiler-part-2-scf.md",
+      "quantifier": "for every produced module whose candidate has no exact counted form",
+      "side": "output",
+      "source_quote": "Mechanical raising may require analysis and may reject an input that cannot be represented exactly.",
+      "text": "a loop the stage does not represent as a counted loop is left exactly as it was: every scf.while still in the output is one the input already contained, unchanged in its operands, properties and region contents"
+    },
+    {
+      "id": "O6",
+      "path": "docs/spec-compiler-part-2-scf.md",
+      "quantifier": "for every produced module",
+      "side": "output",
+      "source_quote": "The SCF-stage name describes the primary structured optimization surface; candidates may contain `func`, `arith`, `math`, `ub`, `llvm`, `cf`, `memref`, `scf`, vector, and other standard dialects when their semantics are preserved.",
+      "text": "the output is still a Structured Program Candidate: every operation in it belongs to one of the standard dialects the document names, or to a dialect the input already used, so recovering a loop introduces no operation outside the candidate vocabulary"
+    },
+    {
+      "id": "O9",
+      "path": "docs/spec-compiler-part-2-scf.md",
+      "quantifier": "for every produced module whose candidate loop was recovered as a counted scf.for",
+      "side": "output",
+      "source_quote": "Raising to S0 recovers and normalizes existing semantics.",
+      "text": "a loop recovered as a counted scf.for is the loop the input already had: the for's lower bound derives from the value the while loop's induction argument was initialized with, its upper bound from the value the loop guard compared against, and its step from the invariant amount the induction advance added - recovering existing semantics is not free to draw a bound from somewhere else"
+    },
+    {
+      "id": "O7",
+      "path": "docs/spec-compiler-part-2-scf.md",
+      "quantifier": "for every produced module",
+      "side": "output",
+      "source_quote": "S0 has no implicit ownership meaning:",
+      "text": "the output commits no ownership meaning: nothing the stage emits assigns the recovered loop, or the function around it, to an InstructionCore or SpatialCore"
+    },
+    {
+      "id": "O8",
+      "path": "docs/spec-compiler-part-2-scf.md",
+      "quantifier": "for every produced module",
+      "side": "output",
+      "source_quote": "source hints and provenance are analysis inputs, not committed choices; and",
+      "text": "source hints and provenance that reach the stage stay analysis inputs: the rewrite does not turn a hint it read into a committed choice in the output"
+    }
+  ],
+  "unit": "while-to-for-raising"
+}
