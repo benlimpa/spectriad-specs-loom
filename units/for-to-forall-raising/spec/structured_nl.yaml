@@ -1,0 +1,113 @@
+# Structured natural-language statements for `for-to-forall-raising`
+# (--loom-scf-for-to-forall, SCFForToForallPass).
+#
+# ONE SOURCE: sources/docs.md, the mined documentation. Every statement
+# restates one passage of it; `path` names the documentation file the
+# passage lives in and `source_quote` is that passage verbatim,
+# whitespace normalized.
+#
+# ONE STATEMENT -> EXACTLY ONE FORMALIZATION. Input statements
+# DS_I1..DS_I3 are formalized by the generator constraints in
+# spec/input_constraints.yaml (each owning spec/gen/<id>.pg); output
+# statements DS_O1..DS_O3 are formalized by the properties in
+# spec/output_spec.yaml and each names the generator it is checked on.
+
+statements:
+
+  # ------------------------------------------------------------------ #
+  # INPUT SIDE -- the population of Structured Program Candidates.
+  # ------------------------------------------------------------------ #
+
+  - id: DS_I1
+    side: input
+    quantifier: every generated module
+    text: >-
+      every module is an S0-shaped structured unit - a func.func holding counted
+      scf.for loops over memref or tensor values, the serial form the documents
+      say mechanical raising recovers - and the base variant is the serial
+      counterpart of the loop section 6.4 prints as an accepted effect-form
+      forall, loading from one buffer, computing, and storing to a different
+      buffer with no loop-carried value and no result
+    path: docs/spec-compiler-part-2-scf.md
+    source_quote: >-
+      Raising to S0 recovers and normalizes existing semantics. It may
+      structurize a CFG, recover counted loops, canonicalize types, and derive
+      exact target facts needed to interpret LLVM IR.
+
+  - id: DS_I2
+    side: input
+    quantifier: every generated module
+    text: >-
+      the loop domain is drawn either as a compile-time fixed extent (a constant
+      upper bound, the fixed P[] width section 6.4 requires of a retained
+      graph-owned forall) or as a dynamic function-argument extent, so both sides
+      of that distinction are generated
+    path: docs/spec-compiler-part-3-dfg.md
+    source_quote: >-
+      A dynamic domain, mapping attribute, shared output, result, combining
+      action, or failed legality re-proof causes atomic failure before canonical
+      graph publication.
+
+  - id: DS_I3
+    side: input
+    quantifier: every generated module
+    text: >-
+      a variant puts two structurally identical loops in one function and marks
+      exactly one of them with a Part 1 parallel-intent hint attribute, so the
+      effect of the hint by itself is observable
+    path: docs/spec-compiler-part-1-source.md
+    source_quote: >-
+      **Parallel intent.** Mark loops or loop nests as parallel, temporal,
+      spatial, vector-like, or reduction-like.
+
+  # ------------------------------------------------------------------ #
+  # OUTPUT SIDE -- the "3. Optional Typed Hints" segment of
+  # docs/spec-compiler-part-1-source.md, operationalized. The segment
+  # states one governing rule ("Part 2 may ignore a hint, but it must
+  # not turn an absent hint into a proven fact") and then the typed
+  # hints it governs; each statement below restates one of its
+  # sentences and is formalized by exactly one property.
+  # ------------------------------------------------------------------ #
+
+  - id: DS_O1
+    side: output
+    quantifier: every (input, output) pair from the DS_I3 generator
+    generator: DS_I3
+    text: >-
+      a parallel-intent hint does not by itself cause the mechanical raising
+      pipeline to convert an scf.for into an scf.forall - when one function holds
+      two loops that are identical operation for operation and exactly one of
+      them carries the hint, the two loops share a fate, so the output holds
+      either no scf.forall at all or one for each of the two loops, never exactly
+      one
+    path: docs/spec-compiler-part-1-source.md
+    source_quote: >-
+      They do not cause the mechanical raising pipeline to convert `scf.for` to
+      `scf.forall` or construct mapping attributes.
+
+  - id: DS_O2
+    side: output
+    quantifier: every (input, output) pair from the baseline generator
+    generator: baseline
+    text: >-
+      the raising pipeline turns no absent hint into a proven fact: it constructs
+      no mapping attribute, so no operation in the output carries a mapping
+      attribute that the input did not already carry
+    path: docs/spec-compiler-part-1-source.md
+    source_quote: >-
+      Part 1 may emit the following typed hints. Part 2 may ignore a hint, but it
+      must not turn an absent hint into a proven fact.
+
+  - id: DS_O3
+    side: output
+    quantifier: every (input, output) pair from the baseline generator
+    generator: baseline
+    text: >-
+      source-level memory information survives the rewrite - every function
+      symbol in the output keeps the argument and result types it had in the
+      input, so the element types, address spaces and static extents the source
+      carried on its buffers are preserved rather than rewritten
+    path: docs/spec-compiler-part-1-source.md
+    source_quote: >-
+      **Memory intent.** Preserve source-level noalias, restrict, alignment,
+      address-space, lifetime, and transfer-direction hints.

@@ -1,0 +1,59 @@
+{
+  "frozen_at": 1787197032.7337697,
+  "intent_sha256": "3a75a343e843501ee4d352750e7056b12a0fc9ec667f7cc3636c668eda5b49fe",
+  "schema": 2,
+  "source": "docs",
+  "source_file": "sources/docs.md",
+  "source_sha256": "f8f04e8f44d165efadd23c5d012f5ebf1bb5d2c9aa0c8cde17b0a8fdd88b20cf",
+  "statements": [
+    {
+      "id": "DS_I1",
+      "path": "docs/spec-compiler-part-2-scf.md",
+      "quantifier": "every generated module",
+      "side": "input",
+      "source_quote": "Raising to S0 recovers and normalizes existing semantics. It may structurize a CFG, recover counted loops, canonicalize types, and derive exact target facts needed to interpret LLVM IR.",
+      "text": "every module is an S0-shaped structured unit - a func.func holding counted scf.for loops over memref or tensor values, the serial form the documents say mechanical raising recovers - and the base variant is the serial counterpart of the loop section 6.4 prints as an accepted effect-form forall, loading from one buffer, computing, and storing to a different buffer with no loop-carried value and no result"
+    },
+    {
+      "id": "DS_I2",
+      "path": "docs/spec-compiler-part-3-dfg.md",
+      "quantifier": "every generated module",
+      "side": "input",
+      "source_quote": "A dynamic domain, mapping attribute, shared output, result, combining action, or failed legality re-proof causes atomic failure before canonical graph publication.",
+      "text": "the loop domain is drawn either as a compile-time fixed extent (a constant upper bound, the fixed P[] width section 6.4 requires of a retained graph-owned forall) or as a dynamic function-argument extent, so both sides of that distinction are generated"
+    },
+    {
+      "id": "DS_I3",
+      "path": "docs/spec-compiler-part-1-source.md",
+      "quantifier": "every generated module",
+      "side": "input",
+      "source_quote": "**Parallel intent.** Mark loops or loop nests as parallel, temporal, spatial, vector-like, or reduction-like.",
+      "text": "a variant puts two structurally identical loops in one function and marks exactly one of them with a Part 1 parallel-intent hint attribute, so the effect of the hint by itself is observable"
+    },
+    {
+      "id": "DS_O1",
+      "path": "docs/spec-compiler-part-1-source.md",
+      "quantifier": "every (input, output) pair from the DS_I3 generator",
+      "side": "output",
+      "source_quote": "They do not cause the mechanical raising pipeline to convert `scf.for` to `scf.forall` or construct mapping attributes.",
+      "text": "a parallel-intent hint does not by itself cause the mechanical raising pipeline to convert an scf.for into an scf.forall - when one function holds two loops that are identical operation for operation and exactly one of them carries the hint, the two loops share a fate, so the output holds either no scf.forall at all or one for each of the two loops, never exactly one"
+    },
+    {
+      "id": "DS_O2",
+      "path": "docs/spec-compiler-part-1-source.md",
+      "quantifier": "every (input, output) pair from the baseline generator",
+      "side": "output",
+      "source_quote": "Part 1 may emit the following typed hints. Part 2 may ignore a hint, but it must not turn an absent hint into a proven fact.",
+      "text": "the raising pipeline turns no absent hint into a proven fact: it constructs no mapping attribute, so no operation in the output carries a mapping attribute that the input did not already carry"
+    },
+    {
+      "id": "DS_O3",
+      "path": "docs/spec-compiler-part-1-source.md",
+      "quantifier": "every (input, output) pair from the baseline generator",
+      "side": "output",
+      "source_quote": "**Memory intent.** Preserve source-level noalias, restrict, alignment, address-space, lifetime, and transfer-direction hints.",
+      "text": "source-level memory information survives the rewrite - every function symbol in the output keeps the argument and result types it had in the input, so the element types, address spaces and static extents the source carried on its buffers are preserved rather than rewritten"
+    }
+  ],
+  "unit": "for-to-forall-raising"
+}

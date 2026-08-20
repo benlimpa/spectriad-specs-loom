@@ -1,0 +1,179 @@
+// SpecTriad shared IR well-formedness fragments (spec/base.pg) for
+// `for-to-forall-raising` (--loom-scf-for-to-forall, SCFForToForallPass).
+//
+// NEVER RUN ALONE. Every spec/gen/<statement>.pg is compiled as
+// `<statement fragment> + this file`, so this file defines no `start`
+// rule and only the shared module shapes the statement generators
+// select among.
+//
+// Well-formedness held constant across every shape below, so that a
+// statement's own generator varies exactly one thing:
+//   * one `func.func` per module -- "`func.func` is a callable and ABI
+//     unit, not a core assignment" (docs/spec-compiler-part-2-scf.md);
+//   * the loop is a COUNTED `scf.for` with a loop-invariant lower bound
+//     `%c0`/`%c1` and a loop-invariant step -- the serial form
+//     "Raising to S0" says it "may ... recover counted loops";
+//   * bodies use only func/arith/memref/scf, the standard dialects an
+//     S0 Structured Program Candidate may contain;
+//   * the compute op is drawn from [FOP] and the compile-time extent
+//     from [NCONST]; both state variables are declared by each
+//     statement generator's own `start` rule.
+
+// ---------------------------------------------------------------- //
+// The effect-form population: a counted scf.for that loads from one
+// buffer, computes, and stores to a DIFFERENT buffer, with no
+// iter_args (no loop-carried value) and no op result. This is the
+// serial counterpart of the loop docs/spec-compiler-part-3-dfg.md 6.4
+// prints as an accepted effect-form forall ("no `shared_outs`, no op
+// results, and an empty `scf.forall.in_parallel` terminator").
+// ---------------------------------------------------------------- //
+
+m_disjoint: 'func.func @s0_disjoint(%a: memref<?xf32>, %out: memref<?xf32>, %n: index) {\n'
+            '  %c0 = arith.constant 0 : index\n'
+            '  %c1 = arith.constant 1 : index\n'
+            '  scf.for %i = %c0 to %n step %c1 {\n'
+            '    %x = memref.load %a[%i] : memref<?xf32>\n'
+            '    %y = ' [FOP] ' %x, %x : f32\n'
+            '    memref.store %y, %out[%i] : memref<?xf32>\n'
+            '  }\n'
+            '  return\n'
+            '}\n';
+
+// Two source buffers, one distinct destination buffer.
+m_two_inputs: 'func.func @s0_two_inputs(%a: memref<?xf32>, %b: memref<?xf32>, %out: memref<?xf32>, %n: index) {\n'
+              '  %c0 = arith.constant 0 : index\n'
+              '  %c1 = arith.constant 1 : index\n'
+              '  scf.for %i = %c0 to %n step %c1 {\n'
+              '    %x = memref.load %a[%i] : memref<?xf32>\n'
+              '    %y = memref.load %b[%i] : memref<?xf32>\n'
+              '    %s = ' [FOP] ' %x, %y : f32\n'
+              '    memref.store %s, %out[%i] : memref<?xf32>\n'
+              '  }\n'
+              '  return\n'
+              '}\n';
+
+// In-place elementwise: the load and the store use the SAME base and
+// the same iv-derived address. Still a counted serial loop with no
+// carried value.
+m_inplace: 'func.func @s0_inplace(%buf: memref<?xf32>, %n: index) {\n'
+           '  %c0 = arith.constant 0 : index\n'
+           '  %c1 = arith.constant 1 : index\n'
+           '  scf.for %i = %c0 to %n step %c1 {\n'
+           '    %v = memref.load %buf[%i] : memref<?xf32>\n'
+           '    %d = ' [FOP] ' %v, %v : f32\n'
+           '    memref.store %d, %buf[%i] : memref<?xf32>\n'
+           '  }\n'
+           '  return\n'
+           '}\n';
+
+// A counted loop that DOES carry a value: an accumulator threaded
+// through iter_args and returned as an op result. Part 2 states that
+// "a recovered serial loop remains serial until a typed decision
+// transforms it", so the population must contain serial loops whose
+// form is not the effect form of 6.4.
+m_reduction: 'func.func @s0_reduction(%buf: memref<?xf32>, %n: index) -> f32 {\n'
+             '  %c0 = arith.constant 0 : index\n'
+             '  %c1 = arith.constant 1 : index\n'
+             '  %f0 = arith.constant 0.0 : f32\n'
+             '  %r = scf.for %i = %c0 to %n step %c1 iter_args(%acc = %f0) -> (f32) {\n'
+             '    %v = memref.load %buf[%i] : memref<?xf32>\n'
+             '    %s = ' [FOP] ' %acc, %v : f32\n'
+             '    scf.yield %s : f32\n'
+             '  }\n'
+             '  return %r : f32\n'
+             '}\n';
+
+// A counted loop with a genuine loop-carried memory dependence: it
+// reads buf[i-1] and writes buf[i] on the same base.
+m_shifted: 'func.func @s0_shifted(%buf: memref<?xf32>, %n: index) {\n'
+           '  %c0 = arith.constant 0 : index\n'
+           '  %c1 = arith.constant 1 : index\n'
+           '  scf.for %i = %c1 to %n step %c1 {\n'
+           '    %im1 = arith.subi %i, %c1 : index\n'
+           '    %prev = memref.load %buf[%im1] : memref<?xf32>\n'
+           '    %v = ' [FOP] ' %prev, %prev : f32\n'
+           '    memref.store %v, %buf[%i] : memref<?xf32>\n'
+           '  }\n'
+           '  return\n'
+           '}\n';
+
+// A counted loop over TENSOR values rather than memref values: the
+// value flows through iter_args and out as the loop's result. S0 "may
+// contain func, arith, math, ub, llvm, cf, memref, scf, vector, and
+// other standard dialects when their semantics are preserved", so the
+// candidate population is not memref-only.
+m_tensor: 'func.func @s0_tensor(%t: tensor<?xf32>, %n: index) -> tensor<?xf32> {\n'
+          '  %c0 = arith.constant 0 : index\n'
+          '  %c1 = arith.constant 1 : index\n'
+          '  %r = scf.for %i = %c0 to %n step %c1 iter_args(%acc = %t) -> (tensor<?xf32>) {\n'
+          '    %v = tensor.extract %acc[%i] : tensor<?xf32>\n'
+          '    %d = ' [FOP] ' %v, %v : f32\n'
+          '    %u = tensor.insert %d into %acc[%i] : tensor<?xf32>\n'
+          '    scf.yield %u : tensor<?xf32>\n'
+          '  }\n'
+          '  return %r : tensor<?xf32>\n'
+          '}\n';
+
+// ---------------------------------------------------------------- //
+// The loop-domain axis: a compile-time fixed extent versus a dynamic
+// function-argument extent. 6.4 accepts a retained graph-owned forall
+// only as a "compile-time fixed-domain construct whose `P[]` width
+// ... can be re-proved", and states that "A dynamic domain, mapping
+// attribute, shared output, result, combining action, or failed
+// legality re-proof causes atomic failure". Both sides are drawn.
+// ---------------------------------------------------------------- //
+
+// Compile-time fixed extent: the upper bound is a constant and the
+// buffers are statically shaped to the same extent.
+m_fixed_extent: 'func.func @s0_fixed_extent(%a: memref<' [NCONST] 'xf32>, %out: memref<' [NCONST] 'xf32>) {\n'
+                '  %c0 = arith.constant 0 : index\n'
+                '  %c1 = arith.constant 1 : index\n'
+                '  %n = arith.constant ' [NCONST] ' : index\n'
+                '  scf.for %i = %c0 to %n step %c1 {\n'
+                '    %x = memref.load %a[%i] : memref<' [NCONST] 'xf32>\n'
+                '    %y = ' [FOP] ' %x, %x : f32\n'
+                '    memref.store %y, %out[%i] : memref<' [NCONST] 'xf32>\n'
+                '  }\n'
+                '  return\n'
+                '}\n';
+
+// Dynamic extent: the upper bound is a function argument, so the
+// domain is not fixed at compile time.
+m_dynamic_extent: 'func.func @s0_dynamic_extent(%a: memref<?xf32>, %out: memref<?xf32>, %n: index) {\n'
+                  '  %c0 = arith.constant 0 : index\n'
+                  '  %c1 = arith.constant 1 : index\n'
+                  '  scf.for %i = %c0 to %n step %c1 {\n'
+                  '    %x = memref.load %a[%i] : memref<?xf32>\n'
+                  '    %y = ' [FOP] ' %x, %x : f32\n'
+                  '    memref.store %y, %out[%i] : memref<?xf32>\n'
+                  '  }\n'
+                  '  return\n'
+                  '}\n';
+
+// ---------------------------------------------------------------- //
+// The hint axis: ONE func.func holding TWO counted scf.for loops that
+// are identical operation for operation, operand for operand, with
+// exactly one of them carrying a Part 1 parallel-intent hint
+// attribute. Both loops are written in generic form so that the ONLY
+// difference between them is the hint attribute itself.
+// ---------------------------------------------------------------- //
+
+m_hint_pair: 'func.func @s0_hint_pair(%a: memref<?xf32>, %out: memref<?xf32>, %n: index) {\n'
+             '  %c0 = arith.constant 0 : index\n'
+             '  %c1 = arith.constant 1 : index\n'
+             '  "scf.for"(%c0, %n, %c1) ({\n'
+             '  ^bb0(%i: index):\n'
+             '    %x = memref.load %a[%i] : memref<?xf32>\n'
+             '    %y = ' [FOP] ' %x, %x : f32\n'
+             '    memref.store %y, %out[%i] : memref<?xf32>\n'
+             '    "scf.yield"() : () -> ()\n'
+             '  }) {loom.parallel_intent = "parallel"} : (index, index, index) -> ()\n'
+             '  "scf.for"(%c0, %n, %c1) ({\n'
+             '  ^bb0(%j: index):\n'
+             '    %x = memref.load %a[%j] : memref<?xf32>\n'
+             '    %y = ' [FOP] ' %x, %x : f32\n'
+             '    memref.store %y, %out[%j] : memref<?xf32>\n'
+             '    "scf.yield"() : () -> ()\n'
+             '  }) : (index, index, index) -> ()\n'
+             '  return\n'
+             '}\n';

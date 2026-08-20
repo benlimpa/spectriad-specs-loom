@@ -1,0 +1,83 @@
+# Generator constraints: one per formalized INPUT statement. Each
+# `rule` is a VERBATIM excerpt of that statement's own generator
+# (spec/gen/<statement id>.pg composed over spec/base.pg).
+
+constraints:
+
+  - id: IC_S0_UNIT
+    nl: DS_I1
+    name: s0-shaped-structured-unit
+    rule: "s0_unit: m_disjoint | m_two_inputs | m_inplace | m_reduction | m_shifted | m_tensor;"
+    note: >-
+      The base variant is m_disjoint: a counted scf.for that loads from %a,
+      computes, and stores to the distinct buffer %out, with no iter_args and no
+      op result - the serial counterpart of the effect-form forall of 6.4. The
+      other alternatives keep the module S0-shaped and counted while moving off
+      that form (two source buffers, an in-place elementwise body, a carried
+      accumulator, a loop-carried memory dependence), and m_tensor covers the
+      tensor half of the statement's "memref or tensor values" disjunction.
+    example: |
+      func.func @s0_disjoint(%a: memref<?xf32>, %out: memref<?xf32>, %n: index) {
+        %c0 = arith.constant 0 : index
+        %c1 = arith.constant 1 : index
+        scf.for %i = %c0 to %n step %c1 {
+          %x = memref.load %a[%i] : memref<?xf32>
+          %y = arith.mulf %x, %x : f32
+          memref.store %y, %out[%i] : memref<?xf32>
+        }
+        return
+      }
+
+  - id: IC_LOOP_DOMAIN
+    nl: DS_I2
+    name: fixed-or-dynamic-loop-domain
+    rule: "domain_unit: m_fixed_extent | m_dynamic_extent;"
+    note: >-
+      Both sides of the compile-time-fixed / dynamic distinction 6.4 draws are
+      generated, with everything else held constant: m_fixed_extent bounds the
+      loop by an arith.constant and shapes its buffers statically to the same
+      extent, m_dynamic_extent bounds it by the function argument %n.
+    example: |
+      func.func @s0_fixed_extent(%a: memref<64xf32>, %out: memref<64xf32>) {
+        %c0 = arith.constant 0 : index
+        %c1 = arith.constant 1 : index
+        %n = arith.constant 64 : index
+        scf.for %i = %c0 to %n step %c1 {
+          %x = memref.load %a[%i] : memref<64xf32>
+          %y = arith.mulf %x, %x : f32
+          memref.store %y, %out[%i] : memref<64xf32>
+        }
+        return
+      }
+
+  - id: IC_HINT_MARKED_TWIN
+    nl: DS_I3
+    name: one-hinted-loop-of-an-identical-pair
+    rule: "'  }) {loom.parallel_intent = \"parallel\"} : (index, index, index) -> ()\\n'"
+    note: >-
+      m_hint_pair emits both loops from the same generic-form fragment, so they
+      agree operation for operation, operand for operand and type for type; the
+      quoted line is the only difference between them, the Part 1 parallel-intent
+      hint on the first loop. The documentation names no attribute spelling for
+      the hint, so `loom.parallel_intent = "parallel"` is a concrete stand-in for
+      the marking the segment describes.
+    example: |
+      func.func @s0_hint_pair(%a: memref<?xf32>, %out: memref<?xf32>, %n: index) {
+        %c0 = arith.constant 0 : index
+        %c1 = arith.constant 1 : index
+        "scf.for"(%c0, %n, %c1) ({
+        ^bb0(%i: index):
+          %x = memref.load %a[%i] : memref<?xf32>
+          %y = arith.mulf %x, %x : f32
+          memref.store %y, %out[%i] : memref<?xf32>
+          "scf.yield"() : () -> ()
+        }) {loom.parallel_intent = "parallel"} : (index, index, index) -> ()
+        "scf.for"(%c0, %n, %c1) ({
+        ^bb0(%j: index):
+          %x = memref.load %a[%j] : memref<?xf32>
+          %y = arith.mulf %x, %x : f32
+          memref.store %y, %out[%j] : memref<?xf32>
+          "scf.yield"() : () -> ()
+        }) : (index, index, index) -> ()
+        return
+      }

@@ -1,0 +1,18 @@
+// Generator for statement DS_I2 (input side), composed over spec/base.pg.
+//
+// DS_I2: the loop domain is drawn either as a compile-time fixed
+// extent (a constant upper bound and statically shaped buffers -- the
+// fixed `P[]` width 6.4 requires of a retained graph-owned forall) or
+// as a dynamic function-argument extent, so BOTH sides of that
+// distinction are generated. docs/spec-compiler-part-3-dfg.md 6.4
+// separates them explicitly: "A dynamic domain, mapping attribute,
+// shared output, result, combining action, or failed legality
+// re-proof causes atomic failure before canonical graph publication."
+//
+// Everything else is held constant between the two alternatives: the
+// same effect-form body, the same compute op, the same counted loop
+// with lower bound %c0 and step %c1. Only the extent moves.
+
+start: {new FOP = random.choice(['arith.addf', 'arith.mulf', 'arith.subf'])} {new NCONST = random.choice(['4', '16', '64', '128'])} domain_unit;
+
+domain_unit: m_fixed_extent | m_dynamic_extent;

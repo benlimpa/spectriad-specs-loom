@@ -1,0 +1,13 @@
+// The default generator (spec/gen/baseline.pg), composed over spec/base.pg.
+//
+// Not the formalization of any single statement: this is the input
+// population a property gets when it constrains EVERY input rather
+// than one statement's shape. It is the union of the three statement
+// generators' alternatives, so a property named on `baseline` is
+// exercised across the whole authored population -- effect-form and
+// non-effect-form bodies, fixed and dynamic extents, hinted and
+// unhinted loops.
+
+start: {new FOP = random.choice(['arith.addf', 'arith.mulf', 'arith.subf'])} {new NCONST = random.choice(['4', '16', '64', '128'])} any_unit;
+
+any_unit: m_disjoint | m_two_inputs | m_inplace | m_reduction | m_shifted | m_tensor | m_fixed_extent | m_dynamic_extent | m_hint_pair;

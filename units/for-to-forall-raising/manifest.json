@@ -1,0 +1,25 @@
+{
+  "created": 1787213319.4075773,
+  "exported_from": {
+    "workspace": "/var/lib/spectriad/campaigns/loom/targets/wo-88c0a114/workspace"
+  },
+  "intent_freeze": {
+    "frozen_at": 1787197032.7337697,
+    "intent_sha256": "3a75a343e843501ee4d352750e7056b12a0fc9ec667f7cc3636c668eda5b49fe",
+    "status": "frozen"
+  },
+  "runner": {
+    "declared": true,
+    "env": "SPECTRIAD_LOOM_RAISE_OPT"
+  },
+  "runtime_version": "0.1.0",
+  "schema": 2,
+  "seeds": {
+    "count": 500,
+    "derived_from": "/var/lib/spectriad/campaigns/loom/targets/wo-88c0a114/run"
+  },
+  "spec_hash": "5c617e6b82d3dece",
+  "subject_repository": "PolyArch/loom",
+  "subject_revision": "75f51bf0ef00e990364c2ff69b8b506094917575",
+  "unit": "for-to-forall-raising"
+}

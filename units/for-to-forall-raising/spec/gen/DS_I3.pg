@@ -1,0 +1,18 @@
+// Generator for statement DS_I3 (input side), composed over spec/base.pg.
+//
+// DS_I3: one func.func holds TWO structurally identical counted
+// scf.for loops and exactly one of them carries a Part 1
+// parallel-intent hint attribute, so the effect of the hint BY ITSELF
+// is observable. docs/spec-compiler-part-1-source.md 3. Optional
+// Typed Hints: "**Parallel intent.** Mark loops or loop nests as
+// parallel, temporal, spatial, vector-like, or reduction-like."
+//
+// Both loops are emitted in generic form from the same fragment, so
+// they agree operation for operation, operand for operand, type for
+// type; the ONLY thing that distinguishes them is the hint attribute
+// on the first one. Any difference in how the two are treated is
+// therefore attributable to the hint alone.
+
+start: {new FOP = random.choice(['arith.addf', 'arith.mulf', 'arith.subf'])} {new NCONST = random.choice(['4', '16', '64', '128'])} hint_unit;
+
+hint_unit: m_hint_pair;

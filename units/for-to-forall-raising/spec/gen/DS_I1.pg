@@ -1,0 +1,21 @@
+// Generator for statement DS_I1 (input side), composed over spec/base.pg.
+//
+// DS_I1: every module is an S0-shaped structured unit -- a func.func
+// holding counted scf.for loops over memref or tensor values, the
+// serial form docs/spec-compiler-part-2-scf.md says mechanical raising
+// recovers ("It may structurize a CFG, recover counted loops,
+// canonicalize types, ...") -- and the BASE variant `m_disjoint` is the serial
+// counterpart of the loop 6.4 prints as an accepted effect-form
+// forall: it loads from one buffer, computes, and stores to a
+// different buffer, with no loop-carried value and no result.
+//
+// The other alternatives keep the module S0-shaped and counted while
+// moving off the effect form (a carried accumulator, an in-place
+// elementwise body, a loop-carried memory dependence, a loop over
+// tensor values rather than memref values), because Part 2
+// states the recovered SERIAL loop is the population, not the
+// already-parallel subset of it.
+
+start: {new FOP = random.choice(['arith.addf', 'arith.mulf', 'arith.subf'])} {new NCONST = random.choice(['4', '16', '64', '128'])} s0_unit;
+
+s0_unit: m_disjoint | m_two_inputs | m_inplace | m_reduction | m_shifted | m_tensor;
