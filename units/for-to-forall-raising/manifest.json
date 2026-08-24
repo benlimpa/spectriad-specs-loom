@@ -12,7 +12,7 @@
     "declared": true,
     "env": "SPECTRIAD_LOOM_RAISE_OPT"
   },
-  "runtime_version": "0.1.0",
+  "runtime_version": "0.3.0",
   "schema": 2,
   "seeds": {
     "count": 500,
