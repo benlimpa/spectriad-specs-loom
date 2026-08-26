@@ -1,0 +1,14 @@
+{
+  "env": "SPECTRIAD_LOOM_RAISE_OPT",
+  "flags": {
+    "head": [
+      "--loom-scf-for-to-forall",
+      "--mlir-print-op-generic"
+    ]
+  },
+  "profile": {
+    "description": "SCF for-to-forall raising under loom-raise-opt, generic-form output",
+    "name": "for-to-forall"
+  },
+  "schema": 1
+}

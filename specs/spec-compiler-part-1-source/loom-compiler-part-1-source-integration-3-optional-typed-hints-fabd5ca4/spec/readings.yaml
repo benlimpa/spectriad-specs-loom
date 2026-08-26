@@ -1,0 +1,97 @@
+statements:
+  I_HINT:
+    fit: extends
+    governing_quote: ''
+    judged_sha: 75c94a3c9f7a8375
+    note: The passage says only that loops or loop nests may be marked with parallel
+      intent; it says nothing about a two-identical-counted-loop function with exactly
+      one loop marked, which is the generator's structural input shape rather than
+      an invented documented condition.
+    resolution: scopes_generator
+    source: quote_fit
+    suggested_quote: ''
+  I_S0:
+    fit: extends
+    governing_quote: ''
+    judged_sha: 0e2d19a91c46a6c8
+    note: The passage names initial SCF-stage MLIR as the form hints are preserved
+      in but says nothing about a counted scf.for loop or the enumerated carrier and
+      loop-body shapes, which the statement adds as the sampled input space rather
+      than as documented conditions.
+    resolution: scopes_generator
+    source: quote_fit
+    suggested_quote: ''
+  O_DIAG_ANCHORS:
+    fit: exact
+    governing_quote: ''
+    judged_sha: 15b40d3b7fc48ce7
+    note: ''
+    resolution: fits
+    source: quote_fit
+    suggested_quote: ''
+  O_KNOWN_ONLY:
+    fit: exact
+    governing_quote: ''
+    judged_sha: 91ae568b72af20e5
+    note: ''
+    resolution: fits
+    source: quote_fit
+    suggested_quote: ''
+  O_MEM:
+    fit: selects
+    governing_quote: ''
+    judged_sha: ede28d25d5c7c523
+    note: The statement commits to a specific enumeration -- argument and result types,
+      buffer element types, address spaces, and static extents -- as the content of
+      the preserved envelope, which the passage does not itemize, but preserving an
+      `llvm.func` envelope and its typed attributes unchanged necessarily means its
+      signature types and typed attribute details are not rewritten.
+    resolution: implied
+    source: quote_fit
+    suggested_quote: ''
+  O_MEM_GUIDE:
+    fit: exact
+    governing_quote: ''
+    judged_sha: 05a3d4c4c9b54686
+    note: ''
+    resolution: fits
+    source: quote_fit
+    suggested_quote: ''
+  O_NOFORALL:
+    fit: selects
+    governing_quote: ''
+    judged_sha: 8d91f6a41ca63889
+    note: "The statement commits to a differential formulation \u2014 two operation-identical\
+      \ loops differing only in the hint must share a forall fate \u2014 which follows\
+      \ directly from the passage's denial that the hint causes the conversion, since\
+      \ anything left driving the conversion is identical between the two loops."
+    resolution: implied
+    source: quote_fit
+    suggested_quote: ''
+  O_NOMAP:
+    fit: selects
+    governing_quote: ''
+    judged_sha: 857d53a97d1cc6d7
+    note: The statement reads "do not construct mapping attributes" as a no-new-attribute
+      rule measured against what the input module already carried, which is the ordinary
+      reading of "construct" in a pass that elsewhere is required to preserve hints
+      rather than invent them.
+    resolution: implied
+    source: quote_fit
+    suggested_quote: ''
+  O_NOT_COMMITTED:
+    fit: exact
+    governing_quote: ''
+    judged_sha: f057ca30d3b0af4e
+    note: ''
+    resolution: fits
+    source: quote_fit
+    suggested_quote: ''
+  O_STATIC_STORAGE:
+    fit: exact
+    governing_quote: ''
+    judged_sha: 25d07185dc5d17f2
+    note: ''
+    resolution: fits
+    source: quote_fit
+    suggested_quote: ''

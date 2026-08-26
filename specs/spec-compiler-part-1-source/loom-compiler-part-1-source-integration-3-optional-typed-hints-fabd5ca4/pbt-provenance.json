@@ -1,0 +1,128 @@
+{
+  "schema": 1,
+  "unit": "seg-fabd5ca42114b495",
+  "workspace": "/var/lib/spectriad/campaigns/loom/targets/seg-fabd5ca42114b495/workspace",
+  "created": 1787726971.2181802,
+  "properties": [
+    {
+      "id": "IC_S0_UNIT",
+      "side": "input",
+      "name": "initial-scf-stage-unit",
+      "statement": {
+        "id": "I_S0",
+        "text": "every generated module is initial SCF-stage MLIR - the form the mechanical LLVM-to-SCF raising pipeline preserves typed hints in - carrying a counted scf.for loop for this scf.for-to-scf.forall profile to act on; the carrier callable and the particular loop-body forms the population spans (effect-form storing to a distinct buffer, two-input, in-place, carried-accumulator, loop-carried-dependence, tensor-valued, and fixed- versus dynamic-extent) are structural choices the documentation does not fix",
+        "content_sha256": "aa1aa26f9addfa52cf3af5f26cdd3eeb1dfcda848bfddce156b941e557805951"
+      },
+      "derived_from": {
+        "column": "docs",
+        "links": [
+          "https://github.com/PolyArch/loom/blob/059d23ceeea4a345899032eeb12f10b23a84138d/docs/spec-compiler-part-1-source.md#L58-L84"
+        ],
+        "content_sha256": "5a11db0af585708b500d9cbe60e8511fafe7a45a591a250986976ebe1c3c8eeb"
+      },
+      "code_under_test": {
+        "links": [
+          "https://github.com/PolyArch/loom/tree/059d23ceeea4a345899032eeb12f10b23a84138d"
+        ],
+        "content_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "executable_sha256": "c083df05001d43787d216e13d9b7cd54d137f701ad592984766ae2d576b5ee4a"
+    },
+    {
+      "id": "IC_HINT_MARKED_TWIN",
+      "side": "input",
+      "name": "one-hinted-loop-of-an-identical-pair",
+      "statement": {
+        "id": "I_HINT",
+        "text": "a variant puts two structurally identical counted loops in one function and marks exactly one of them with a Part 1 parallel-intent hint attribute, so the effect of the hint by itself is observable",
+        "content_sha256": "32c2d8b338d1a35ca5190930f902be5435fc30c219be43febb4071e85903ab8c"
+      },
+      "derived_from": {
+        "column": "docs",
+        "links": [
+          "https://github.com/PolyArch/loom/blob/059d23ceeea4a345899032eeb12f10b23a84138d/docs/spec-compiler-part-1-source.md#L58-L84"
+        ],
+        "content_sha256": "5a11db0af585708b500d9cbe60e8511fafe7a45a591a250986976ebe1c3c8eeb"
+      },
+      "code_under_test": {
+        "links": [
+          "https://github.com/PolyArch/loom/tree/059d23ceeea4a345899032eeb12f10b23a84138d"
+        ],
+        "content_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "executable_sha256": "2b7bc3af98a42ba409a3224493ed566dbaebdff57f7c72d7e258c9765a6304a0"
+    },
+    {
+      "id": "OC_HINT_NOT_CAUSAL",
+      "side": "output",
+      "name": "parallel-intent-hint-does-not-convert-for-to-forall",
+      "statement": {
+        "id": "O_NOFORALL",
+        "text": "a parallel-intent hint does not by itself cause the mechanical raising pipeline to convert an scf.for into an scf.forall - when one function holds two loops that are identical operation for operation and exactly one of them carries the hint, the two loops share a fate, so the output holds either no scf.forall at all or one for each of the two loops, never exactly one",
+        "content_sha256": "93d9b43af2a78adb34cfcf437153c8eb772ef8766ea1acf2ee4d83d318a0affc"
+      },
+      "derived_from": {
+        "column": "docs",
+        "links": [
+          "https://github.com/PolyArch/loom/blob/059d23ceeea4a345899032eeb12f10b23a84138d/docs/spec-compiler-part-1-source.md#L58-L84"
+        ],
+        "content_sha256": "5a11db0af585708b500d9cbe60e8511fafe7a45a591a250986976ebe1c3c8eeb"
+      },
+      "code_under_test": {
+        "links": [
+          "https://github.com/PolyArch/loom/tree/059d23ceeea4a345899032eeb12f10b23a84138d"
+        ],
+        "content_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "executable_sha256": "aba8dff57a0fd52057ebb82b6df978f8b3bf50d8314bd2f37e2aeeb9bb7fda9e"
+    },
+    {
+      "id": "OC_NO_MAPPING_CONSTRUCTED",
+      "side": "output",
+      "name": "no-mapping-attribute-constructed",
+      "statement": {
+        "id": "O_NOMAP",
+        "text": "these parallel-intent hints are inputs to later structured optimization and DSE and do not cause the mechanical raising pipeline to construct mapping attributes - so the raising pass constructs no mapping attribute (a committed placement/ownership fact) on any output operation that the input did not already carry",
+        "content_sha256": "268caacdf2a66cc1bd1724fb802e8d06eb4340f76e6be65a35b043589b56fa6a"
+      },
+      "derived_from": {
+        "column": "docs",
+        "links": [
+          "https://github.com/PolyArch/loom/blob/059d23ceeea4a345899032eeb12f10b23a84138d/docs/spec-compiler-part-1-source.md#L58-L84"
+        ],
+        "content_sha256": "5a11db0af585708b500d9cbe60e8511fafe7a45a591a250986976ebe1c3c8eeb"
+      },
+      "code_under_test": {
+        "links": [
+          "https://github.com/PolyArch/loom/tree/059d23ceeea4a345899032eeb12f10b23a84138d"
+        ],
+        "content_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "executable_sha256": "90a7a3c448a356450e7fc2e406f1bf2e6d6540592504a805f394bfb0733da112"
+    },
+    {
+      "id": "OC_MEMORY_INTENT_PRESERVED",
+      "side": "output",
+      "name": "buffer-types-and-signatures-preserved",
+      "statement": {
+        "id": "O_MEM",
+        "text": "import into MLIR preserves the corresponding llvm.func envelope and its typed attributes, and a func.func must not mirror an imported LLVM function merely to satisfy a pass wrapper - so every function symbol in the output keeps the argument and result types it carried in the input, its buffer element types, address spaces and static extents preserved rather than rewritten",
+        "content_sha256": "3f9a826124f8890b3444ca905a41ed36a564ccd273772a8802e098fa04919162"
+      },
+      "derived_from": {
+        "column": "docs",
+        "links": [
+          "https://github.com/PolyArch/loom/blob/059d23ceeea4a345899032eeb12f10b23a84138d/docs/spec-compiler-part-1-source.md#L58-L84"
+        ],
+        "content_sha256": "5a11db0af585708b500d9cbe60e8511fafe7a45a591a250986976ebe1c3c8eeb"
+      },
+      "code_under_test": {
+        "links": [
+          "https://github.com/PolyArch/loom/tree/059d23ceeea4a345899032eeb12f10b23a84138d"
+        ],
+        "content_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "executable_sha256": "8e1aaadb1ebc25600f4fd386eaadb26950933499dfe8470cdf829556775877e5"
+    }
+  ]
+}

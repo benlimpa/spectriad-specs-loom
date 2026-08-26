@@ -1,0 +1,179 @@
+# Output properties: one per formalized OUTPUT statement. The
+# statement each property names (`nl`) says which generator it is
+# checked on, so each property is scoped to the inputs it actually
+# claims something about.
+
+constraints:
+
+  - id: OC_HINT_NOT_CAUSAL
+    nl: O_NOFORALL
+    name: parallel-intent-hint-does-not-convert-for-to-forall
+    trigger: '{id="out"}'
+    rule: adhoc("parallel-intent-hint-does-not-convert-for-to-forall")
+    check_kind: python
+    check_code: |
+      def check(inp, out, lib):
+          # The claim is differential, so the predicate asserts only on
+          # the population that can witness it: one input holding two
+          # loops that agree operation for operation, operand for
+          # operand and type for type, where exactly one of them
+          # carries a mark the other does not. The guard is structural
+          # -- it never looks at a symbol name or at the spelling of
+          # the hint attribute -- so any input that is such a pair is
+          # covered and nothing else is claimed about.
+          prov = lib.provenance
+          LOOPS = ("scf.for", "scf.forall")
+
+          def attrs(op):
+              items = {}
+              for src in (op.properties, op.attributes):
+                  for k in src:
+                      items[str(k)] = str(src[k])
+              return items
+
+          def opsig(op):
+              return (
+                  prov.op_name(op),
+                  tuple(prov.origin(v) for v in op.operands),
+                  tuple(str(r.type) for r in op.results),
+                  tuple(sorted(attrs(op).items())),
+                  tuple(opsig(c) for c in prov.child_ops(op)),
+              )
+
+          def shape(view):
+              # A loop's structural identity IGNORING its own attribute
+              # dictionary: that dictionary is the one thing the two
+              # loops are allowed to differ in.
+              return (
+                  view.name,
+                  tuple(prov.origin(v) for v in view.op.operands),
+                  tuple(view.result_types),
+                  tuple(opsig(c) for c in prov.child_ops(view.op)),
+              )
+
+          in_loops = [o for o in inp.body_ops() if o.name in LOOPS]
+          if len(in_loops) != 2:
+              return (
+                  None,
+                  "input does not hold a pair of loops (%d found)" % len(in_loops),
+              )
+          a = in_loops[0]
+          b = in_loops[1]
+          if shape(a) != shape(b):
+              return (None, "the input's two loops are not structurally identical")
+          pa = attrs(a.op)
+          pb = attrs(b.op)
+          only_a = [k for k in pa if k not in pb]
+          only_b = [k for k in pb if k not in pa]
+          shared_differ = [k for k in pa if k in pb and pa[k] != pb[k]]
+          if shared_differ or not (only_a or only_b):
+              return (None, "the input's two loops are not an unmarked/marked pair")
+
+          out_loops = [o for o in out.body_ops() if o.name in LOOPS]
+          lines = [o.line for o in out_loops if o.line]
+          if len(out_loops) != 2:
+              return (
+                  False,
+                  "the input's two loops became %d loop(s) in the output"
+                  % len(out_loops),
+                  lines,
+              )
+          if out_loops[0].name != out_loops[1].name:
+              return (
+                  False,
+                  "the mark alone decided the conversion: the marked loop and "
+                  "its structurally identical twin came out as %s and %s"
+                  % (out_loops[0].name, out_loops[1].name),
+                  lines,
+              )
+          return (
+              True,
+              "both loops of the pair came out as %s, so the mark on one of "
+              "them was not by itself the deciding fact" % out_loops[0].name,
+          )
+    provenance: >-
+      docs/spec-compiler-part-1-source.md, "3. Optional Typed Hints", Parallel
+      intent: "They do not cause the mechanical raising pipeline to convert
+      `scf.for` to `scf.forall` or construct mapping attributes."
+    note: >-
+      Checked on the I_HINT generator, whose module holds exactly two counted
+      loops that are identical operation for operation and differ only in the
+      parallel-intent hint on the first one. If the hint were what decided the
+      conversion, exactly one of the two would be raised. Both-converted and
+      neither-converted are both conforming: the property claims only that the
+      hint is not by itself the deciding fact. On any input that is not such a
+      marked/unmarked twin pair the predicate ABSTAINS rather than passing.
+
+  - id: OC_NO_MAPPING_CONSTRUCTED
+    nl: O_NOMAP
+    name: no-mapping-attribute-constructed
+    trigger: '{id="out"}'
+    rule: adhoc("no-mapping-attribute-constructed")
+    check_kind: python
+    check_code: |
+      def check(inp, out, lib):
+          # A mapping attribute is a committed placement/ownership fact.
+          # The parallel-intent hints are inputs to later structured
+          # optimization and DSE; they do not cause the mechanical
+          # raising pipeline to construct mapping attributes -- so it
+          # constructs no such fact. No operation may leave the pass
+          # carrying a mapping attribute the input did not already have.
+          def carriers(ast_side):
+              return [o for o in ast_side.body_ops()
+                      if o.prop_str("mapping") is not None]
+
+          before = carriers(inp)
+          after = carriers(out)
+          if before:
+              # Nothing was CONSTRUCTED here: the mapping fact was
+              # already in the input, so this pair is outside what the
+              # statement claims.
+              return (
+                  None,
+                  "input already carries a mapping attribute on %d op(s); "
+                  "the pass did not construct it"
+                  % len(before),
+              )
+          if after:
+              lines = [o.line for o in after if o.line]
+              detail = ", ".join(
+                  "%s mapping=%s" % (o.name, o.prop_str("mapping"))
+                  for o in after
+              )
+              return (False, "output constructed a mapping attribute: " + detail, lines)
+          return (True, "no operation in the output carries a mapping attribute")
+    provenance: >-
+      docs/spec-compiler-part-1-source.md, "3. Optional Typed Hints", Parallel
+      intent: "These hints are inputs to later structured optimization and DSE.
+      They do not cause the mechanical raising pipeline to convert `scf.for` to
+      `scf.forall` or construct mapping attributes." A mapping attribute is a
+      committed placement/ownership fact, so no output operation may leave the
+      pass carrying a mapping attribute the input did not already have.
+    note: >-
+      Checked on the baseline generator, which draws the whole authored
+      population, because the claim is about every raising result rather than one
+      statement's shape. The abstain branch covers a pair whose INPUT already
+      carried a mapping attribute; the authored population never emits one, so it
+      does not fire here.
+
+  - id: OC_MEMORY_INTENT_PRESERVED
+    nl: O_MEM
+    name: buffer-types-and-signatures-preserved
+    trigger: '{id="pair"}'
+    rule: signatures_preserved()
+    provenance: >-
+      docs/spec-compiler-part-1-source.md, "6. Hand-Off to Part 2": "Import into
+      MLIR preserves the corresponding `llvm.func` envelope and its typed
+      attributes. A later `func.func` may represent a genuinely
+      standard-MLIR-native callable or helper, but it must not mirror an
+      imported LLVM function merely to satisfy a pass wrapper." The observable
+      carrier of that preserved envelope in this population is the buffer type
+      on each function symbol.
+    note: >-
+      Checked on the baseline generator. Every module in the population declares
+      its buffers as func.func arguments, so the memref element type, address
+      space and static extent the source carried are exactly the argument types
+      this compares; a rewrite that retyped or dropped a buffer, or that mirrored
+      a symbol into a new envelope merely to wrap the pass, would change them.
+      This is the strongest generic feature that reaches the preserved-envelope
+      guarantee these inputs carry.

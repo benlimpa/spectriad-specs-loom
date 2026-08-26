@@ -1,0 +1,91 @@
+{
+  "frozen_at": 1787729578.874004,
+  "intent_sha256": "5ba3f97b5931293b91d8f408f95470fab90db053ef280bf7f4def313a8c948f3",
+  "schema": 2,
+  "source": "docs",
+  "source_file": "sources/docs.md",
+  "source_sha256": "5a11db0af585708b500d9cbe60e8511fafe7a45a591a250986976ebe1c3c8eeb",
+  "statements": [
+    {
+      "id": "I_S0",
+      "path": "docs/spec-compiler-part-1-source.md",
+      "quantifier": "every generated module",
+      "side": "input",
+      "source_quote": "It emits LLVM IR and any available typed hints that the mechanical LLVM-to-SCF raising pipeline can preserve in initial SCF-stage MLIR.",
+      "text": "every generated module is initial SCF-stage MLIR - the form the mechanical LLVM-to-SCF raising pipeline preserves typed hints in - carrying a counted scf.for loop for this scf.for-to-scf.forall profile to act on; the carrier callable and the particular loop-body forms the population spans (effect-form storing to a distinct buffer, two-input, in-place, carried-accumulator, loop-carried-dependence, tensor-valued, and fixed- versus dynamic-extent) are structural choices the documentation does not fix"
+    },
+    {
+      "id": "I_HINT",
+      "path": "docs/spec-compiler-part-1-source.md",
+      "quantifier": "every generated module",
+      "side": "input",
+      "source_quote": "**Parallel intent.** Mark loops or loop nests as parallel, temporal, spatial, vector-like, or reduction-like.",
+      "text": "a variant puts two structurally identical counted loops in one function and marks exactly one of them with a Part 1 parallel-intent hint attribute, so the effect of the hint by itself is observable"
+    },
+    {
+      "id": "O_NOFORALL",
+      "path": "docs/spec-compiler-part-1-source.md",
+      "quantifier": "every (input, output) pair from the I_HINT generator",
+      "side": "output",
+      "source_quote": "They do not cause the mechanical raising pipeline to convert `scf.for` to `scf.forall` or construct mapping attributes.",
+      "text": "a parallel-intent hint does not by itself cause the mechanical raising pipeline to convert an scf.for into an scf.forall - when one function holds two loops that are identical operation for operation and exactly one of them carries the hint, the two loops share a fate, so the output holds either no scf.forall at all or one for each of the two loops, never exactly one"
+    },
+    {
+      "id": "O_NOMAP",
+      "path": "docs/spec-compiler-part-1-source.md",
+      "quantifier": "every (input, output) pair from the baseline generator",
+      "side": "output",
+      "source_quote": "These hints are inputs to later structured optimization and DSE. They do not cause the mechanical raising pipeline to convert `scf.for` to `scf.forall` or construct mapping attributes.",
+      "text": "these parallel-intent hints are inputs to later structured optimization and DSE and do not cause the mechanical raising pipeline to construct mapping attributes - so the raising pass constructs no mapping attribute (a committed placement/ownership fact) on any output operation that the input did not already carry"
+    },
+    {
+      "id": "O_MEM",
+      "path": "docs/spec-compiler-part-1-source.md",
+      "quantifier": "every (input, output) pair from the baseline generator",
+      "side": "output",
+      "source_quote": "Import into MLIR preserves the corresponding `llvm.func` envelope and its typed attributes. A later `func.func` may represent a genuinely standard-MLIR-native callable or helper, but it must not mirror an imported LLVM function merely to satisfy a pass wrapper.",
+      "text": "import into MLIR preserves the corresponding llvm.func envelope and its typed attributes, and a func.func must not mirror an imported LLVM function merely to satisfy a pass wrapper - so every function symbol in the output keeps the argument and result types it carried in the input, its buffer element types, address spaces and static extents preserved rather than rewritten"
+    },
+    {
+      "id": "O_KNOWN_ONLY",
+      "path": "docs/spec-compiler-part-1-source.md",
+      "quantifier": "every property a downstream consumer establishes as known",
+      "side": "output",
+      "source_quote": "A property can become known only through preserved source information or an owning analysis.",
+      "text": "a property can become known only through preserved source information or an owning analysis"
+    },
+    {
+      "id": "O_NOT_COMMITTED",
+      "path": "docs/spec-compiler-part-1-source.md",
+      "quantifier": "every accelerator-candidate hint",
+      "side": "output",
+      "source_quote": "A candidate is not yet a committed ownership boundary.",
+      "text": "marking a function, loop, or code range as an accelerator candidate does not make it a committed ownership boundary"
+    },
+    {
+      "id": "O_MEM_GUIDE",
+      "path": "docs/spec-compiler-part-1-source.md",
+      "quantifier": "every memory-intent hint",
+      "side": "output",
+      "source_quote": "These hints guide Part 2 memory-region analysis; Part 3 still builds conservative dependence edges.",
+      "text": "memory-intent hints guide Part 2 memory-region analysis, and Part 3 still builds conservative dependence edges regardless"
+    },
+    {
+      "id": "O_STATIC_STORAGE",
+      "path": "docs/spec-compiler-part-1-source.md",
+      "quantifier": "every static-local-storage-intent hint",
+      "side": "output",
+      "source_quote": "Part 2 decides whether the candidate can be represented in SCF-shaped MLIR.",
+      "text": "Part 2 decides whether a static-local-storage-intent candidate can be represented in SCF-shaped MLIR"
+    },
+    {
+      "id": "O_DIAG_ANCHORS",
+      "path": "docs/spec-compiler-part-1-source.md",
+      "quantifier": "every candidate region",
+      "side": "output",
+      "source_quote": "**Diagnostic anchors.** Preserve source locations and stable names so Part 2 and Part 3 can report why a candidate region cannot be accelerated.",
+      "text": "diagnostic anchors preserve source locations and stable names so Part 2 and Part 3 can report why a candidate region cannot be accelerated"
+    }
+  ],
+  "unit": "seg-fabd5ca42114b495"
+}
