@@ -1,0 +1,34 @@
+// SpecTriad shared base grammar (ProGRMR) for the LIFTED-SCF EXIT
+// SCAFFOLD shape. NEVER run alone: it defines no `start`; it is composed
+// under each spec/gen/<statement>.pg, which defines `start` and the
+// `pub_def` fragment for its own published value.
+//
+// grammar-lib shape name (flag for promotion into grammar-lib/):
+//   "lifted-scf-exit-scaffold"
+// No suitable base grammar exists in benlimpa/spectriad-specs-loom's
+// grammar-lib yet, so this file is authored here and should be promoted.
+//
+// `exit_scaffold` wraps a published, [T]-typed SSA value named %pub --
+// defined and dominating the loop, produced by the including
+// generator's `pub_def` -- in a func.func whose scf.while forwards the
+// induction value %iv and %pub through scf.condition. %pub is therefore
+// the published loop result (%r#1), returned downstream. The loop keeps
+// its control effects: the cmpi guard, the scf.condition exit, and the
+// incrementing after region driving the backedge. Input is PRETTY MLIR
+// (func/scf/arith/ub/llvm), which the checker's xdsl layer parses
+// directly; the runner prints the OUTPUT in generic form.
+
+exit_scaffold: 'func.func @lifted_exit(%n: ' [T] ') -> ' [T] ' {\n'
+               '  %c0 = arith.constant 0 : ' [T] '\n'
+               '  %c1 = arith.constant 1 : ' [T] '\n'
+               pub_def
+               '  %r:2 = scf.while (%iv = %c0) : (' [T] ') -> (' [T] ', ' [T] ') {\n'
+               '    %cond = arith.cmpi slt, %iv, %n : ' [T] '\n'
+               '    scf.condition(%cond) %iv, %pub : ' [T] ', ' [T] '\n'
+               '  } do {\n'
+               '  ^bb0(%aiv: ' [T] ', %apub: ' [T] '):\n'
+               '    %next = arith.addi %aiv, %c1 : ' [T] '\n'
+               '    scf.yield %next : ' [T] '\n'
+               '  }\n'
+               '  return %r#1 : ' [T] '\n'
+               '}\n';

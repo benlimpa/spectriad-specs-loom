@@ -1,0 +1,98 @@
+constraints:
+  - id: O2
+    nl: s2
+    name: projects-result-to-exact-published-value
+    trigger: '{id="out"}'
+    rule: adhoc("projects-result-to-exact-published-value")
+    check_kind: python
+    check_code: |
+      def check(inp, out, lib):
+          P = lib.provenance
+          conds = [o for o in inp.body_ops() if o.name == "scf.condition"]
+          if not conds:
+              return None, "input has no scf.condition to publish a result"
+          operands = list(conds[0].op.operands)
+          if len(operands) < 2:
+              return None, "scf.condition forwards no published result value"
+          published = operands[-1]
+          want = P.origin(published)
+          rets = [o for o in out.body_ops()
+                  if o.name in ("func.return", "return")]
+          if not rets:
+              return None, "output has no return consuming the published result"
+          rops = list(rets[0].op.operands)
+          if not rops:
+              return False, "output return dropped the published result"
+          got = P.origin(rops[-1])
+          if got != want:
+              return (False,
+                      "published result not projected to the exact SSA value "
+                      "(want %s, got %s)" % (want, got),
+                      [rets[0].line] if rets[0].line else [])
+          return (True,
+                  "result projected directly to the exact published SSA "
+                  "value %s" % want)
+    provenance: >-
+      docs/spec-compiler-part-2-scf.md L72-73 (segment 425ab42c69a57bf6):
+      "Mechanical raising projects that result directly to the exact
+      published SSA value". Checked on generator s1, whose scf.condition
+      forwards the dominating value %pub as the published loop result; the
+      output's downstream consumer (the func.return) must read the exact
+      published value -- same provenance origin -- rather than the loop
+      result. Provenance origin terms compare across the rewrite
+      independent of SSA names (checker/provenance.py), which is what a
+      count- or type-based feature cannot see.
+
+  - id: O3
+    nl: s3
+    name: retains-loop-and-control-effects
+    trigger: '{id="out"}'
+    rule: ops_preserved("scf.while|scf.condition|scf.yield")
+    provenance: >-
+      docs/spec-compiler-part-2-scf.md L73-74 (segment 425ab42c69a57bf6):
+      "while retaining the loop and its control effects". The projection
+      rewires the published result but leaves the loop standing: the
+      scf.while, its scf.condition exit terminator and its scf.yield
+      backedge -- the loop's control effects -- have the same op-name
+      multiset on both sides. Checked on generator s1.
+
+  - id: O5
+    nl: s5
+    name: no-ordinary-constant-for-exceptional-value
+    trigger: '{id="out"}'
+    rule: adhoc("no-ordinary-constant-for-exceptional-value")
+    check_kind: python
+    check_code: |
+      def check(inp, out, lib):
+          EXC = ("ub.poison", "llvm.mlir.undef")
+          def counts(ast):
+              c = {}
+              for o in ast.body_ops():
+                  if o.name in EXC:
+                      c[o.name] = c.get(o.name, 0) + 1
+              return c
+          ci = counts(inp)
+          if not ci:
+              return None, "input has no exceptional published value"
+          co = counts(out)
+          dropped = [n for n in ci if co.get(n, 0) < ci[n]]
+          if dropped:
+              return (False,
+                      "an exceptional value was substituted away (dropped "
+                      "%s); raising must not replace it with an ordinary "
+                      "constant" % ", ".join(sorted(dropped)))
+          return (True,
+                  "exceptional published values preserved, not replaced by "
+                  "an ordinary constant")
+    provenance: >-
+      docs/spec-compiler-part-2-scf.md L74-75 (segment 425ab42c69a57bf6):
+      "it never substitutes an ordinary constant for an exceptional
+      value", read together with L74 "applies equally to defined, poison,
+      and undef values" and the "Exceptional Values And Floating
+      Semantics" section (L235-236, "Mechanical raising preserves defined
+      values, poison, undef ... without replacing them with ordinary
+      constants"). Checked on generator s4: when the published value is
+      poison or undef, that exceptional op must survive the projection;
+      the predicate abstains when the generated published value is
+      ordinary (defined), because the negative guarantee is about
+      exceptional values only.

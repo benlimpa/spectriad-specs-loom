@@ -1,0 +1,40 @@
+constraints:
+  - id: I1
+    nl: s1
+    name: exit-scaffold-publishes-external-result
+    rule: 'scf.condition(%cond) %iv, %pub : '
+    example: |
+      func.func @lifted_exit(%n: i32) -> i32 {
+        %c0 = arith.constant 0 : i32
+        %c1 = arith.constant 1 : i32
+        %pub = arith.addi %n, %n : i32
+        %r:2 = scf.while (%iv = %c0) : (i32) -> (i32, i32) {
+          %cond = arith.cmpi slt, %iv, %n : i32
+          scf.condition(%cond) %iv, %pub : i32, i32
+        } do {
+        ^bb0(%aiv: i32, %apub: i32):
+          %next = arith.addi %aiv, %c1 : i32
+          scf.yield %next : i32
+        }
+        return %r#1 : i32
+      }
+
+  - id: I4
+    nl: s4
+    name: published-value-defined-poison-or-undef
+    rule: '  %pub = ub.poison : '
+    example: |
+      func.func @lifted_exit(%n: i64) -> i64 {
+        %c0 = arith.constant 0 : i64
+        %c1 = arith.constant 1 : i64
+        %pub = ub.poison : i64
+        %r:2 = scf.while (%iv = %c0) : (i64) -> (i64, i64) {
+          %cond = arith.cmpi slt, %iv, %n : i64
+          scf.condition(%cond) %iv, %pub : i64, i64
+        } do {
+        ^bb0(%aiv: i64, %apub: i64):
+          %next = arith.addi %aiv, %c1 : i64
+          scf.yield %next : i64
+        }
+        return %r#1 : i64
+      }

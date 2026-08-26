@@ -1,0 +1,14 @@
+{
+  "env": "SPECTRIAD_LOOM_RAISE_OPT_HEAD",
+  "flags": {
+    "head": [
+      "--loom-normalize-lifted-scf-exit",
+      "--mlir-print-op-generic"
+    ]
+  },
+  "profile": {
+    "description": "Lifted-SCF exit-scaffold normalization under loom-raise-opt (trunk head build), generic-form output",
+    "name": "normalize-lifted-scf-exit"
+  },
+  "schema": 1
+}
