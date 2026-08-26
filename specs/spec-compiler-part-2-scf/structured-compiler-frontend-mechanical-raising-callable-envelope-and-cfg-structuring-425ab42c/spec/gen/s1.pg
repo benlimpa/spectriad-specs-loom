@@ -1,0 +1,19 @@
+// Generator for statement s1 (INPUT): the lift-owned exit scaffold
+// publishes an scf.while result through a value DEFINED outside and
+// dominating the loop. Composed over spec/base.pg (shape
+// "lifted-scf-exit-scaffold"). This file defines `start`, so ProGRMR
+// roots here; the base's fragments follow.
+//
+// The published value %pub is an ordinary DEFINED value (arith.addi of
+// the dominating argument %n), produced before the loop and forwarded
+// directly as the last scf.condition argument -- so the projection s2
+// checks is a value projection to a defined SSA value. The exceptional
+// (poison/undef) published values live in gen/s4.pg.
+//
+// State drawn per module: T (published/controlled integer type), PRED
+// (the loop-guard cmpi predicate), P (scaffold polarity: which scf.if
+// branch continues the loop). These feed base.pg's exit_scaffold.
+
+start: {new T = random.choice(['i32', 'i64']); new PRED = random.choice(['slt', 'sle', 'sgt', 'ult', 'eq', 'ne']); new P = random.choice([0, 1])} exit_scaffold;
+
+pub_def: '  %pub = arith.addi %n, %n : ' [T] '\n';

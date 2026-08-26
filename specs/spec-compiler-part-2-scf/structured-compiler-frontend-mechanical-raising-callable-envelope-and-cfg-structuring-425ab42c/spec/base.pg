@@ -1,0 +1,74 @@
+// SpecTriad shared base grammar (ProGRMR) for the LIFT-OWNED SCF EXIT
+// SCAFFOLD shape -- the COMPLETE shape the subject pass
+// (--loom-normalize-lifted-scf-exit, NormalizeLiftedSCFExitPass) matches
+// before it rewrites anything. NEVER run alone: it defines no `start`; it
+// is composed under each spec/gen/<statement>.pg, which defines `start`,
+// the state variables T/PRED/P, and the `pub_def` fragment for its own
+// published value.
+//
+// grammar-lib shape name (flag for promotion into grammar-lib/):
+//   "lifted-scf-exit-scaffold"
+// No suitable base grammar exists in benlimpa/spectriad-specs-loom's
+// grammar-lib yet, so this file is authored here and should be promoted.
+//
+// The emitted func.func carries ONE scf.while whose BEFORE region is the
+// lift-owned exit scaffold (matcher shape, per
+// lib/Frontend/Raising/NormalizeLiftedSCFExitPass.cpp and its lit test):
+//
+//   1. a yield-only `scf.if %exit -> (T, i32, i32)`: each branch yields
+//      (controlled value, i32 discriminator, i32 shouldRepeat); the
+//      discriminator (#1) is UNUSED, discriminator != shouldRepeat within
+//      a branch, and the two branches have OPPOSITE polarity (P selects
+//      which branch continues the loop);
+//   2. immediately after it, `arith.trunci %lifted#2 : i32 to i1` -- the
+//      shouldRepeat lane, single use;
+//   3. `scf.condition(%selector) %lifted#0, %pub` as the terminator: the
+//      controlled scf.if result #0 (a prefix, single-use) is lane 0, and
+//      %pub -- a value DEFINED OUTSIDE and DOMINATING the loop -- is the
+//      published lane forwarded directly as a condition arg;
+//   4. an IDENTITY after region: one block that only `scf.yield`s every
+//      after-block argument in order (the backedge);
+//   5. inits == results == condition args == 2 (the loop carries the
+//      published lane %pub as an init too, %acc = %pub).
+//
+// %pub is therefore the published loop result %r#1, returned downstream;
+// the projection redirects that consumer to the exact %pub SSA value.
+// Input is PRETTY MLIR (func/scf/arith/ub/llvm), which the checker's xdsl
+// layer parses directly; the runner prints the OUTPUT in generic form.
+
+exit_scaffold: 'func.func @lifted_exit(%n: ' [T] ') -> ' [T] ' {\n'
+               '  %iv0 = arith.constant 0 : ' [T] '\n'
+               '  %step = arith.constant 1 : ' [T] '\n'
+               '  %flag0 = arith.constant 0 : i32\n'
+               '  %flag1 = arith.constant 1 : i32\n'
+               '  %ph = ub.poison : ' [T] '\n'
+               pub_def
+               '  %r:2 = scf.while (%iv = %iv0, %acc = %pub) : (' [T] ', ' [T] ') -> (' [T] ', ' [T] ') {\n'
+               '    %next = arith.addi %iv, %step : ' [T] '\n'
+               '    %exit = arith.cmpi ' [PRED] ', %next, %n : ' [T] '\n'
+               '    %lifted:3 = scf.if %exit -> (' [T] ', i32, i32) {\n'
+               '      scf.yield ' then_ctrl ', %flag' [str(1 - P)] ', %flag' [str(P)] ' : ' [T] ', i32, i32\n'
+               '    } else {\n'
+               '      scf.yield ' else_ctrl ', %flag' [str(P)] ', %flag' [str(1 - P)] ' : ' [T] ', i32, i32\n'
+               '    }\n'
+               '    %selector = arith.trunci %lifted#2 : i32 to i1\n'
+               '    scf.condition(%selector) %lifted#0, %pub : ' [T] ', ' [T] '\n'
+               '  } do {\n'
+               '  ^bb0(%aiv: ' [T] ', %apub: ' [T] '):\n'
+               '    scf.yield %aiv, %apub : ' [T] ', ' [T] '\n'
+               '  }\n'
+               '  return %r#1 : ' [T] '\n'
+               '}\n';
+
+// P is the polarity: P==1 continues the loop on the `then` branch
+// (shouldRepeat=1 there), P==0 continues on `else`. The continuing
+// branch's controlled lane forwards the incremented %next; the EXITING
+// branch parks the (unused) controlled result on an exceptional
+// placeholder %ph (ub.poison). The matcher REQUIRES this: an unused
+// controlled loop result may only be projected to an exceptional
+// placeholder, so an ordinary constant on the exit edge would make the
+// scaffold not lift-owned and leave it untouched.
+then_ctrl: (P == 1) '%next'
+         | (P == 0) '%ph';
+else_ctrl: (P == 1) '%ph'
+         | (P == 0) '%next';

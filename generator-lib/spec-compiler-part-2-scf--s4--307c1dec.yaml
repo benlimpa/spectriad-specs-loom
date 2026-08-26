@@ -1,0 +1,27 @@
+provenance:
+  fragment_sha256: 3ff501480c6fbd0fb7c45a214ff118db2ab0c44e2e33005eb1b17d431a7931c9
+  quote_sha: 307c1decbb66494c
+  spec_hash: 42e7eaf3feacd344
+  unit: seg-425ab42c69a57bf6
+reading:
+  fit: selects
+  governing_quote: ''
+  judged_sha: e90b90154bf1f3b1
+  note: The statement commits to concrete spellings (`ub.poison`, `llvm.mlir.undef`)
+    and a specific exit-scaffold shape (a direct `scf.condition` argument defined
+    outside the loop) that the passage's three-way "defined, poison, and undef"
+    enumeration does not force, but these describe the structural input space
+    the generator samples and contradict no passage.
+  resolution: scopes_generator
+  source: quote_fit
+  suggested_quote: ''
+statement:
+  id: s4
+  path: docs/spec-compiler-part-2-scf.md
+  quantifier: for every generated module
+  side: input
+  source_quote: This rule applies equally to defined, poison, and undef values
+  text: the published dominating value of the lift-owned exit scaffold (the direct
+    scf.condition argument defined outside the loop) ranges equally over ordinary
+    defined, ub.poison, and llvm.mlir.undef values, so the same exit-scaffold
+    projection is exercised on each kind of published SSA value in turn
