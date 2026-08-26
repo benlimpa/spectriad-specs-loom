@@ -1,0 +1,14 @@
+// Generator for statement s1 (INPUT): the lift-owned exit scaffold
+// publishes an scf.while result through a value DEFINED outside and
+// dominating the loop. Composed over spec/base.pg (shape
+// "lifted-scf-exit-scaffold"). This file defines `start`, so ProGRMR
+// roots here; the base's fragments follow.
+//
+// The published value %pub is an ordinary DEFINED value (arith.addi of
+// the dominating argument %n), dominating the loop -- so the projection
+// s2 checks is a value projection, not constant folding. The exceptional
+// (poison/undef) published values live in gen/s4.pg.
+
+start: {new T = random.choice(['i32', 'i64'])} exit_scaffold;
+
+pub_def: '  %pub = arith.addi %n, %n : ' [T] '\n';

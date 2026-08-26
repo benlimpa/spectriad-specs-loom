@@ -1,0 +1,17 @@
+// Generator for statement s4 (INPUT): the rule applies EQUALLY to
+// defined, poison, and undef published values. The published value %pub
+// ranges over all three kinds, so a property scoped to this generator is
+// exercised on the exceptional cases the segment names. Composed over
+// spec/base.pg (shape "lifted-scf-exit-scaffold"); this file defines
+// `start`.
+//
+//   pub_defined  an ordinary defined value dominating the loop
+//   pub_poison   a `ub.poison` exceptional value
+//   pub_undef    an `llvm.mlir.undef` exceptional value
+
+start: {new T = random.choice(['i32', 'i64'])} exit_scaffold;
+
+pub_def: pub_defined | pub_poison | pub_undef;
+pub_defined: '  %pub = arith.addi %n, %n : ' [T] '\n';
+pub_poison: '  %pub = ub.poison : ' [T] '\n';
+pub_undef: '  %pub = llvm.mlir.undef : ' [T] '\n';

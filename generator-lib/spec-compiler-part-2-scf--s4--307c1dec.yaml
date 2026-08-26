@@ -1,0 +1,22 @@
+provenance:
+  fragment_sha256: 7dc4652051d16a0eed40ff5dc24ba7826d714962a9f7975936daeb6ed31c7729
+  quote_sha: 307c1decbb66494c
+  spec_hash: 7acf517cf04fc396
+  unit: seg-425ab42c69a57bf6
+reading:
+  fit: exact
+  governing_quote: ''
+  judged_sha: 4dc623f150a882e3
+  note: ''
+  resolution: fits
+  source: quote_fit
+  suggested_quote: ''
+statement:
+  id: s4
+  path: docs/spec-compiler-part-2-scf.md
+  quantifier: for every generated module
+  side: input
+  source_quote: This rule applies equally to defined, poison, and undef values
+  text: the published value ranges equally over defined, poison, and undef values,
+    so the same exit-scaffold projection is exercised on each kind of published
+    SSA value
