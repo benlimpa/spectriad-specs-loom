@@ -1,0 +1,25 @@
+// Generator for statement I_S0 (input side), composed over spec/base.pg.
+//
+// I_S0: every module is initial SCF-stage MLIR -- the form the
+// mechanical LLVM-to-SCF raising pipeline preserves typed hints in --
+// carrying a counted scf.for loop for this scf.for-to-scf.forall
+// profile to act on. docs/spec-compiler-part-1-source.md section
+// intro: "It emits LLVM IR and any available typed hints that the
+// mechanical LLVM-to-SCF raising pipeline can preserve in initial
+// SCF-stage MLIR."
+//
+// The passage fixes neither the carrier callable nor a loop-form
+// catalogue, so BOTH are STRUCTURAL here: a func.func holding the
+// scf.for is a genuinely standard-MLIR-native callable (section 6's
+// "may represent a genuinely standard-MLIR-native callable"), not a
+// mirror of an imported llvm.func, and the loop shape varies freely.
+// The alternatives keep every module counted and S0-shaped while spanning
+// the population the pipeline must accept: an effect-form body storing
+// to a distinct buffer (m_disjoint, the base variant), two source
+// buffers, an in-place body, a carried accumulator, a loop-carried
+// memory dependence, a tensor-valued loop, and both a compile-time
+// fixed extent and a dynamic function-argument extent.
+
+start: {new FOP = random.choice(['arith.addf', 'arith.mulf', 'arith.subf'])} {new NCONST = random.choice(['4', '16', '64', '128'])} s0_unit;
+
+s0_unit: m_disjoint | m_two_inputs | m_inplace | m_reduction | m_shifted | m_tensor | m_fixed_extent | m_dynamic_extent;

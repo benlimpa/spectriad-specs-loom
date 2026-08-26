@@ -1,0 +1,27 @@
+provenance:
+  fragment_sha256: 1bc6b324c8e7d2553ddde97d362a29421587d49f602956f331380e05c6d1d9d2
+  quote_sha: 519c2affeee2e813
+  spec_hash: 7acf517cf04fc396
+  unit: seg-425ab42c69a57bf6
+reading:
+  fit: extends
+  governing_quote: ''
+  judged_sha: 2212b41e39fc86f2
+  note: "The statement adds a concrete module shape \u2014 a `func.func` holding\
+    \ one `scf.while` whose `scf.condition` forwards a pre-loop-defined `%pub`\
+    \ \u2014 which the passage does not fix, but this only narrows the structural\
+    \ input space the generator samples and contradicts no passage."
+  resolution: scopes_generator
+  source: quote_fit
+  suggested_quote: ''
+statement:
+  id: s1
+  path: docs/spec-compiler-part-2-scf.md
+  quantifier: for every generated module
+  side: input
+  source_quote: The lift-owned exit scaffold may publish a `scf.while` result
+    through a value defined outside and dominating the loop.
+  text: 'the input is a lift-owned exit scaffold: a func.func carrying one scf.while
+    whose scf.condition publishes a result operand through a value defined outside
+    and dominating the loop (%pub, produced before the loop and forwarded as the
+    loop''s published result)'
