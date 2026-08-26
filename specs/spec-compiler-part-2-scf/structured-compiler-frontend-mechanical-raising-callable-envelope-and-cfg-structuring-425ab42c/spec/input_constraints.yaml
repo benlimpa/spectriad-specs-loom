@@ -1,0 +1,56 @@
+constraints:
+  - id: I1
+    nl: s1
+    name: lift-owned-exit-scaffold-publishes-dominating-value
+    rule: 'scf.condition(%selector) %lifted#0, %pub : '
+    example: |
+      func.func @lifted_exit(%n: i32) -> i32 {
+        %iv0 = arith.constant 0 : i32
+        %step = arith.constant 1 : i32
+        %flag0 = arith.constant 0 : i32
+        %flag1 = arith.constant 1 : i32
+        %pub = arith.addi %n, %n : i32
+        %r:2 = scf.while (%iv = %iv0, %acc = %pub) : (i32, i32) -> (i32, i32) {
+          %next = arith.addi %iv, %step : i32
+          %exit = arith.cmpi slt, %next, %n : i32
+          %lifted:3 = scf.if %exit -> (i32, i32, i32) {
+            scf.yield %iv0, %flag1, %flag0 : i32, i32, i32
+          } else {
+            scf.yield %next, %flag0, %flag1 : i32, i32, i32
+          }
+          %selector = arith.trunci %lifted#2 : i32 to i1
+          scf.condition(%selector) %lifted#0, %pub : i32, i32
+        } do {
+        ^bb0(%aiv: i32, %apub: i32):
+          scf.yield %aiv, %apub : i32, i32
+        }
+        return %r#1 : i32
+      }
+
+  - id: I4
+    nl: s4
+    name: published-value-defined-poison-or-undef
+    rule: '  %pub = ub.poison : '
+    example: |
+      func.func @lifted_exit(%n: i64) -> i64 {
+        %iv0 = arith.constant 0 : i64
+        %step = arith.constant 1 : i64
+        %flag0 = arith.constant 0 : i32
+        %flag1 = arith.constant 1 : i32
+        %pub = ub.poison : i64
+        %r:2 = scf.while (%iv = %iv0, %acc = %pub) : (i64, i64) -> (i64, i64) {
+          %next = arith.addi %iv, %step : i64
+          %exit = arith.cmpi slt, %next, %n : i64
+          %lifted:3 = scf.if %exit -> (i64, i32, i32) {
+            scf.yield %iv0, %flag1, %flag0 : i64, i32, i32
+          } else {
+            scf.yield %next, %flag0, %flag1 : i64, i32, i32
+          }
+          %selector = arith.trunci %lifted#2 : i32 to i1
+          scf.condition(%selector) %lifted#0, %pub : i64, i64
+        } do {
+        ^bb0(%aiv: i64, %apub: i64):
+          scf.yield %aiv, %apub : i64, i64
+        }
+        return %r#1 : i64
+      }

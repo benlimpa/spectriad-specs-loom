@@ -1,0 +1,34 @@
+provenance:
+  fragment_sha256: ba05ba84eabdd0eecd1dc51c3dfd64712f9cb30daad3890b0a736a18e2d14c81
+  quote_sha: 519c2affeee2e813
+  spec_hash: 42e7eaf3feacd344
+  unit: seg-425ab42c69a57bf6
+reading:
+  fit: extends
+  governing_quote: ''
+  judged_sha: e990e7c233311325
+  note: "The statement pins a concrete module shape \u2014 a func.func with one\
+    \ scf.while, a yield-only scf.if with i32 discriminator flags and arith.trunci\
+    \ feeding scf.condition, an identity after region, and equal init/result/condition-arg\
+    \ counts \u2014 none of which the passage states, but all of which merely\
+    \ narrow the structural input space the generator samples while leaving the\
+    \ passage's condition (a scf.condition argument defined outside and dominating\
+    \ the loop) intact."
+  resolution: scopes_generator
+  source: quote_fit
+  suggested_quote: ''
+statement:
+  id: s1
+  path: docs/spec-compiler-part-2-scf.md
+  quantifier: for every generated module
+  side: input
+  source_quote: The lift-owned exit scaffold may publish a `scf.while` result
+    through a value defined outside and dominating the loop.
+  text: 'the input is a lift-owned exit scaffold as emitted by CFG-to-SCF structuring:
+    a func.func carrying one scf.while whose before region holds a yield-only
+    scf.if (each branch yielding a controlled value plus opposite-polarity i32
+    discriminator/shouldRepeat flags) feeding an arith.trunci into the scf.condition
+    terminator, with an identity after region and equal init/result/condition-arg
+    counts; one scf.condition argument is a value defined outside and dominating
+    the loop (%pub, produced before the loop and forwarded directly as the loop''s
+    published result)'

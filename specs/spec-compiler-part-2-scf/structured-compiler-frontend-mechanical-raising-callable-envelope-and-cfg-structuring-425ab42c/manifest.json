@@ -1,0 +1,32 @@
+{
+  "created": 1787737598.945717,
+  "exported_from": {
+    "workspace": "/var/lib/spectriad/campaigns/loom/targets/seg-425ab42c69a57bf6/workspace"
+  },
+  "intent_freeze": {
+    "frozen_at": 1787737065.4758573,
+    "intent_sha256": "6aed4d9943feaa93482cc59880b1fa06181d268784121a819cb9110b5d937020",
+    "status": "frozen"
+  },
+  "runner": {
+    "declared": true,
+    "env": "SPECTRIAD_LOOM_RAISE_OPT_HEAD"
+  },
+  "runtime_version": "0.3.0",
+  "schema": 2,
+  "seeds": {
+    "count": 1000,
+    "derived_from": "/var/lib/spectriad/campaigns/loom/targets/seg-425ab42c69a57bf6/run"
+  },
+  "segment": {
+    "block_id": "425ab42c69a57bf6",
+    "end_line": 75,
+    "heading": "Structured Compiler Frontend > Mechanical Raising > Callable Envelope And CFG Structuring",
+    "path": "docs/spec-compiler-part-2-scf.md",
+    "start_line": 71
+  },
+  "spec_hash": "42e7eaf3feacd344",
+  "subject_repository": "PolyArch/loom",
+  "subject_revision": "75f51bf0ef00e990364c2ff69b8b506094917575",
+  "unit": "seg-425ab42c69a57bf6"
+}

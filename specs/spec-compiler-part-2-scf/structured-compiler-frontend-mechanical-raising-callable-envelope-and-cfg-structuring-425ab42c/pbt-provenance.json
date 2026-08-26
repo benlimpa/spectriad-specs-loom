@@ -1,0 +1,128 @@
+{
+  "schema": 1,
+  "unit": "seg-425ab42c69a57bf6",
+  "workspace": "/var/lib/spectriad/campaigns/loom/targets/seg-425ab42c69a57bf6/workspace",
+  "created": 1787736235.090694,
+  "properties": [
+    {
+      "id": "I1",
+      "side": "input",
+      "name": "lift-owned-exit-scaffold-publishes-dominating-value",
+      "statement": {
+        "id": "s1",
+        "text": "the input is a lift-owned exit scaffold as emitted by CFG-to-SCF structuring: a func.func carrying one scf.while whose before region holds a yield-only scf.if (each branch yielding a controlled value plus opposite-polarity i32 discriminator/shouldRepeat flags) feeding an arith.trunci into the scf.condition terminator, with an identity after region and equal init/result/condition-arg counts; one scf.condition argument is a value defined outside and dominating the loop (%pub, produced before the loop and forwarded directly as the loop's published result)",
+        "content_sha256": "59a668a9bbc404dc96efdde4aed18671e28d25c660518cc729c113e5beb4b0b9"
+      },
+      "derived_from": {
+        "column": "docs",
+        "links": [
+          "https://github.com/PolyArch/loom/blob/059d23ceeea4a345899032eeb12f10b23a84138d/docs/spec-compiler-part-2-scf.md#L71-L75"
+        ],
+        "content_sha256": "d0a8090371202d961aa3811e0517417a4ba8fe0632c1e18dfed34ec35a73e441"
+      },
+      "code_under_test": {
+        "links": [
+          "https://github.com/PolyArch/loom/tree/059d23ceeea4a345899032eeb12f10b23a84138d"
+        ],
+        "content_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "executable_sha256": "3e8dd8c11feaa8acd3993163513b4368e5ba5e4a52085fc0fc28f3c556edd3ae"
+    },
+    {
+      "id": "I4",
+      "side": "input",
+      "name": "published-value-defined-poison-or-undef",
+      "statement": {
+        "id": "s4",
+        "text": "the published dominating value of the lift-owned exit scaffold (the direct scf.condition argument defined outside the loop) ranges equally over ordinary defined, ub.poison, and llvm.mlir.undef values, so the same exit-scaffold projection is exercised on each kind of published SSA value in turn",
+        "content_sha256": "11612c7b355f3c09c7dbf66eee566b2161ce97bee7fd238c2d83103996b27f26"
+      },
+      "derived_from": {
+        "column": "docs",
+        "links": [
+          "https://github.com/PolyArch/loom/blob/059d23ceeea4a345899032eeb12f10b23a84138d/docs/spec-compiler-part-2-scf.md#L71-L75"
+        ],
+        "content_sha256": "d0a8090371202d961aa3811e0517417a4ba8fe0632c1e18dfed34ec35a73e441"
+      },
+      "code_under_test": {
+        "links": [
+          "https://github.com/PolyArch/loom/tree/059d23ceeea4a345899032eeb12f10b23a84138d"
+        ],
+        "content_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "executable_sha256": "0a5a70d21368ff1ab4e1197f3e497d65f25e23cf229764d2f608e114dcc3646a"
+    },
+    {
+      "id": "O2",
+      "side": "output",
+      "name": "projects-result-to-exact-published-value",
+      "statement": {
+        "id": "s2",
+        "text": "mechanical raising projects the published scf.while result directly to the exact published SSA value: the downstream consumer of that result reads the published value itself, not the loop result",
+        "content_sha256": "dedac53423b2dbef6605b50c28fbee8888598e08632f956e5a43fa29db3d7be8"
+      },
+      "derived_from": {
+        "column": "docs",
+        "links": [
+          "https://github.com/PolyArch/loom/blob/059d23ceeea4a345899032eeb12f10b23a84138d/docs/spec-compiler-part-2-scf.md#L71-L75"
+        ],
+        "content_sha256": "d0a8090371202d961aa3811e0517417a4ba8fe0632c1e18dfed34ec35a73e441"
+      },
+      "code_under_test": {
+        "links": [
+          "https://github.com/PolyArch/loom/tree/059d23ceeea4a345899032eeb12f10b23a84138d"
+        ],
+        "content_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "executable_sha256": "70d9cf704749d1c67acd18ee84d8cb7a7be4cd8a1d3c28d4637d9622caabfa9a"
+    },
+    {
+      "id": "O3",
+      "side": "output",
+      "name": "retains-loop-and-control-effects",
+      "statement": {
+        "id": "s3",
+        "text": "the projection retains the loop and its control effects: the scf.while, its scf.condition exit and its scf.yield backedge all remain in the output",
+        "content_sha256": "af73b1c3d9ca361457ce037126606656bc3460fae643a72f3bf98dd1b9e74bd5"
+      },
+      "derived_from": {
+        "column": "docs",
+        "links": [
+          "https://github.com/PolyArch/loom/blob/059d23ceeea4a345899032eeb12f10b23a84138d/docs/spec-compiler-part-2-scf.md#L71-L75"
+        ],
+        "content_sha256": "d0a8090371202d961aa3811e0517417a4ba8fe0632c1e18dfed34ec35a73e441"
+      },
+      "code_under_test": {
+        "links": [
+          "https://github.com/PolyArch/loom/tree/059d23ceeea4a345899032eeb12f10b23a84138d"
+        ],
+        "content_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "executable_sha256": "d4a7e90b149eecbfc3ae90d49347ea51355997d256585c77d6dff4654470fe13"
+    },
+    {
+      "id": "O5",
+      "side": "output",
+      "name": "no-ordinary-constant-for-exceptional-value",
+      "statement": {
+        "id": "s5",
+        "text": "raising never substitutes an ordinary constant for an exceptional published value: a poison or undef published value survives the projection rather than being replaced by an ordinary constant",
+        "content_sha256": "ec880d306e958c7e3af6be76ba1bb110ac05f9b11469d157902fa86b9dcff963"
+      },
+      "derived_from": {
+        "column": "docs",
+        "links": [
+          "https://github.com/PolyArch/loom/blob/059d23ceeea4a345899032eeb12f10b23a84138d/docs/spec-compiler-part-2-scf.md#L71-L75"
+        ],
+        "content_sha256": "d0a8090371202d961aa3811e0517417a4ba8fe0632c1e18dfed34ec35a73e441"
+      },
+      "code_under_test": {
+        "links": [
+          "https://github.com/PolyArch/loom/tree/059d23ceeea4a345899032eeb12f10b23a84138d"
+        ],
+        "content_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+      },
+      "executable_sha256": "6aa03c4a3cd60079cf73171f9e6b7bec46f5c289160ee35ba9292278504cf52d"
+    }
+  ]
+}

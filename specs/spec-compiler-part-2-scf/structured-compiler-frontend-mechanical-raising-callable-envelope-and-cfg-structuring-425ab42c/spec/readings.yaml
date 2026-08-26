@@ -1,0 +1,58 @@
+statements:
+  s1:
+    fit: extends
+    governing_quote: ''
+    judged_sha: e990e7c233311325
+    note: "The statement pins a concrete module shape \u2014 a func.func with one\
+      \ scf.while, a yield-only scf.if with i32 discriminator flags and arith.trunci\
+      \ feeding scf.condition, an identity after region, and equal init/result/condition-arg\
+      \ counts \u2014 none of which the passage states, but all of which merely narrow\
+      \ the structural input space the generator samples while leaving the passage's\
+      \ condition (a scf.condition argument defined outside and dominating the loop)\
+      \ intact."
+    resolution: scopes_generator
+    source: quote_fit
+    suggested_quote: ''
+  s2:
+    fit: selects
+    governing_quote: ''
+    judged_sha: 749038dfb5601a85
+    note: "The statement commits to the use-side consequence \u2014 consumers of the\
+      \ loop result observe the published SSA value \u2014 which the passage's \"\
+      projects that result directly to the exact published SSA value\" carries by\
+      \ ordinary reading, since projection is what makes the result read as that value."
+    resolution: implied
+    source: quote_fit
+    suggested_quote: ''
+  s3:
+    fit: selects
+    governing_quote: ''
+    judged_sha: 26aff4ee6ad1f300
+    note: "The statement names the concrete surviving operations \u2014 the `scf.while`,\
+      \ its `scf.condition` exit, and its `scf.yield` backedge \u2014 where the passage\
+      \ says only that the loop and its control effects are retained, but a retained\
+      \ `scf.while` necessarily keeps its condition and yield terminators, so enumerating\
+      \ them is detail maintainers would judge excessive."
+    resolution: implied
+    source: quote_fit
+    suggested_quote: ''
+  s4:
+    fit: selects
+    governing_quote: ''
+    judged_sha: e90b90154bf1f3b1
+    note: The statement commits to concrete spellings (`ub.poison`, `llvm.mlir.undef`)
+      and a specific exit-scaffold shape (a direct `scf.condition` argument defined
+      outside the loop) that the passage's three-way "defined, poison, and undef"
+      enumeration does not force, but these describe the structural input space the
+      generator samples and contradict no passage.
+    resolution: scopes_generator
+    source: quote_fit
+    suggested_quote: ''
+  s5:
+    fit: exact
+    governing_quote: ''
+    judged_sha: 5b7a718b44842a0f
+    note: ''
+    resolution: fits
+    source: quote_fit
+    suggested_quote: ''
