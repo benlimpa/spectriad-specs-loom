@@ -1,0 +1,32 @@
+{
+  "created": 1787732820.3736992,
+  "exported_from": {
+    "workspace": "/var/lib/spectriad/campaigns/loom/targets/seg-fabd5ca42114b495/workspace"
+  },
+  "intent_freeze": {
+    "frozen_at": 1787729578.874004,
+    "intent_sha256": "5ba3f97b5931293b91d8f408f95470fab90db053ef280bf7f4def313a8c948f3",
+    "status": "frozen"
+  },
+  "runner": {
+    "declared": true,
+    "env": "SPECTRIAD_LOOM_RAISE_OPT"
+  },
+  "runtime_version": "0.3.0",
+  "schema": 2,
+  "seeds": {
+    "count": 1000,
+    "derived_from": "/var/lib/spectriad/campaigns/loom/targets/seg-fabd5ca42114b495/run"
+  },
+  "segment": {
+    "block_id": "fabd5ca42114b495",
+    "end_line": 84,
+    "heading": "Loom Compiler Part 1: Source Integration > 3. Optional Typed Hints",
+    "path": "docs/spec-compiler-part-1-source.md",
+    "start_line": 58
+  },
+  "spec_hash": "6ca9f9b3696b0883",
+  "subject_repository": "PolyArch/loom",
+  "subject_revision": "059d23ceeea4a345899032eeb12f10b23a84138d",
+  "unit": "seg-fabd5ca42114b495"
+}

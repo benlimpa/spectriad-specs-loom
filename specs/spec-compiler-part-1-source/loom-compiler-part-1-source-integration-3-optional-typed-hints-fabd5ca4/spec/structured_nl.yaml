@@ -1,0 +1,217 @@
+# Structured natural-language statements for segment `fabd5ca42114b495`
+# (docs/spec-compiler-part-1-source.md lines 58-84, "3. Optional Typed
+# Hints"), exercised under the for-to-forall profile
+# (--loom-scf-for-to-forall --mlir-print-op-generic).
+#
+# ONE SOURCE: sources/docs.md is the whole file
+# docs/spec-compiler-part-1-source.md, mined verbatim. Every statement
+# restates one passage of it; `path` names the file and `source_quote`
+# is that passage verbatim, whitespace normalized, matching exactly
+# once in the file.
+#
+# The segment is the SCOPE, decomposed into its separable normative
+# claims. ONE STATEMENT -> EXACTLY ONE FORMALIZATION: input statements
+# I_S0/I_HINT are formalized by generator constraints
+# (spec/input_constraints.yaml, each owning spec/gen/<id>.pg); output
+# statements O_* are formalized by properties (spec/output_spec.yaml)
+# and each names the generator it is checked on. Claims about Part 2 /
+# Part 3 behaviour downstream of this mechanical raising pass -- which
+# an (input, output) pair from this profile cannot witness -- are
+# recorded `status: unformalized` and flow into spec-gap review.
+
+statements:
+
+  # ------------------------------------------------------------------ #
+  # INPUT SIDE -- the population the mechanical raising pass consumes.
+  # Anchored to the passages of the file that govern the input shape.
+  # ------------------------------------------------------------------ #
+
+  - id: I_S0
+    side: input
+    quantifier: every generated module
+    text: >-
+      every generated module is initial SCF-stage MLIR - the form the
+      mechanical LLVM-to-SCF raising pipeline preserves typed hints in -
+      carrying a counted scf.for loop for this scf.for-to-scf.forall profile to
+      act on; the carrier callable and the particular loop-body forms the
+      population spans (effect-form storing to a distinct buffer, two-input,
+      in-place, carried-accumulator, loop-carried-dependence, tensor-valued,
+      and fixed- versus dynamic-extent) are structural choices the
+      documentation does not fix
+    path: docs/spec-compiler-part-1-source.md
+    source_quote: >-
+      It emits LLVM IR and any available typed hints that the mechanical
+      LLVM-to-SCF raising pipeline can preserve in initial SCF-stage MLIR.
+
+  - id: I_HINT
+    side: input
+    quantifier: every generated module
+    text: >-
+      a variant puts two structurally identical counted loops in one function
+      and marks exactly one of them with a Part 1 parallel-intent hint
+      attribute, so the effect of the hint by itself is observable
+    path: docs/spec-compiler-part-1-source.md
+    source_quote: >-
+      **Parallel intent.** Mark loops or loop nests as parallel, temporal,
+      spatial, vector-like, or reduction-like.
+
+  # ------------------------------------------------------------------ #
+  # OUTPUT SIDE -- the segment (lines 58-84) operationalized. Each
+  # statement restates one separable normative claim of it and is
+  # formalized by exactly one property, or records why this profile
+  # cannot witness it.
+  # ------------------------------------------------------------------ #
+
+  - id: O_NOFORALL
+    side: output
+    quantifier: every (input, output) pair from the I_HINT generator
+    generator: I_HINT
+    text: >-
+      a parallel-intent hint does not by itself cause the mechanical raising
+      pipeline to convert an scf.for into an scf.forall - when one function
+      holds two loops that are identical operation for operation and exactly
+      one of them carries the hint, the two loops share a fate, so the output
+      holds either no scf.forall at all or one for each of the two loops, never
+      exactly one
+    path: docs/spec-compiler-part-1-source.md
+    source_quote: >-
+      They do not cause the mechanical raising pipeline to convert `scf.for` to
+      `scf.forall` or construct mapping attributes.
+
+  - id: O_NOMAP
+    side: output
+    quantifier: every (input, output) pair from the baseline generator
+    generator: baseline
+    text: >-
+      these parallel-intent hints are inputs to later structured optimization
+      and DSE and do not cause the mechanical raising pipeline to construct
+      mapping attributes - so the raising pass constructs no mapping attribute (a
+      committed placement/ownership fact) on any output operation that the input
+      did not already carry
+    path: docs/spec-compiler-part-1-source.md
+    source_quote: >-
+      These hints are inputs to later structured optimization and DSE. They do
+      not cause the mechanical raising pipeline to convert `scf.for` to
+      `scf.forall` or construct mapping attributes.
+
+  - id: O_MEM
+    side: output
+    quantifier: every (input, output) pair from the baseline generator
+    generator: baseline
+    text: >-
+      import into MLIR preserves the corresponding llvm.func envelope and its
+      typed attributes, and a func.func must not mirror an imported LLVM
+      function merely to satisfy a pass wrapper - so every function symbol in
+      the output keeps the argument and result types it carried in the input,
+      its buffer element types, address spaces and static extents preserved
+      rather than rewritten
+    path: docs/spec-compiler-part-1-source.md
+    source_quote: >-
+      Import into MLIR preserves the corresponding `llvm.func` envelope and its
+      typed attributes. A later `func.func` may represent a genuinely
+      standard-MLIR-native callable or helper, but it must not mirror an
+      imported LLVM function merely to satisfy a pass wrapper.
+
+  # ------------------------------------------------------------------ #
+  # OUTPUT SIDE -- separable claims the segment states about Part 2 /
+  # Part 3 behaviour DOWNSTREAM of this mechanical raising pass. The
+  # for-to-forall (input, output) pair cannot witness them, so each is
+  # recorded unformalized with its reason and flows into spec-gap
+  # review rather than dropping out of the denominator.
+  # ------------------------------------------------------------------ #
+
+  - id: O_KNOWN_ONLY
+    side: output
+    quantifier: every property a downstream consumer establishes as known
+    status: unformalized
+    text: >-
+      a property can become known only through preserved source information or
+      an owning analysis
+    path: docs/spec-compiler-part-1-source.md
+    source_quote: >-
+      A property can become known only through preserved source information or
+      an owning analysis.
+    reason: >-
+      This constrains how a downstream consumer (Part 2) may establish a fact -
+      it must come from preserved source information or an owning analysis - not
+      what the mechanical raising pass emits. The (input, output) pair of this
+      profile records no analysis provenance and so cannot witness the origin of
+      a known property; the observable negative face of the rule (no fact
+      fabricated from an absent hint) is formalized by O_NOMAP.
+
+  - id: O_NOT_COMMITTED
+    side: output
+    quantifier: every accelerator-candidate hint
+    status: unformalized
+    text: >-
+      marking a function, loop, or code range as an accelerator candidate does
+      not make it a committed ownership boundary
+    path: docs/spec-compiler-part-1-source.md
+    source_quote: >-
+      A candidate is not yet a committed ownership boundary.
+    reason: >-
+      Section 4 states committed ownership "appears only in a selected
+      Structured Program Candidate produced after structured optimization and
+      DSE", downstream of this mechanical raising pass. Initial SCF-stage MLIR
+      has no distinct "committed ownership boundary" construct to observe, so
+      the pair cannot witness the negation directly; its observable proxies (no
+      scf.forall conjured from the hint, no mapping attribute constructed) are
+      already formalized by O_NOFORALL and O_NOMAP.
+
+  - id: O_MEM_GUIDE
+    side: output
+    quantifier: every memory-intent hint
+    status: unformalized
+    text: >-
+      memory-intent hints guide Part 2 memory-region analysis, and Part 3 still
+      builds conservative dependence edges regardless
+    path: docs/spec-compiler-part-1-source.md
+    source_quote: >-
+      These hints guide Part 2 memory-region analysis; Part 3 still builds
+      conservative dependence edges.
+    reason: >-
+      This describes how Part 2 and Part 3 use the hints, not the mechanical
+      raising output. Neither the memory-region analysis nor Part 3's dependence
+      edges appear in the for-to-forall (input, output) pair, so it cannot
+      witness the claim; the preservation of the hints this pass is responsible
+      for is formalized by O_MEM.
+
+  - id: O_STATIC_STORAGE
+    side: output
+    quantifier: every static-local-storage-intent hint
+    status: unformalized
+    text: >-
+      Part 2 decides whether a static-local-storage-intent candidate can be
+      represented in SCF-shaped MLIR
+    path: docs/spec-compiler-part-1-source.md
+    source_quote: >-
+      Part 2 decides whether the candidate can be represented in SCF-shaped
+      MLIR.
+    reason: >-
+      The decision is explicitly assigned to Part 2, downstream of this pass.
+      The for-to-forall (input, output) pair records no such representability
+      decision and so cannot witness whether it was made or how it resolved.
+
+  - id: O_DIAG_ANCHORS
+    side: output
+    quantifier: every candidate region
+    status: unformalized
+    text: >-
+      diagnostic anchors preserve source locations and stable names so Part 2
+      and Part 3 can report why a candidate region cannot be accelerated
+    path: docs/spec-compiler-part-1-source.md
+    source_quote: >-
+      **Diagnostic anchors.** Preserve source locations and stable names so
+      Part 2 and Part 3 can report why a candidate region cannot be accelerated.
+    reason: >-
+      The claim is about Part 2 and Part 3 diagnostics -- what a preserved
+      source location or stable name lets those downstream stages report about a
+      candidate region that cannot be accelerated -- not about the mechanical
+      raising output of this pass. Section 6 also contemplates a hint being
+      "absent, lost, or contradicted", so an anchor is not forced present on
+      every region. The authored population is synthetic MLIR carrying no
+      explicit source-location or stable-name anchor (locations default to
+      unknown), so there is no emitted anchor whose survival this
+      (input, output) pair can witness; formalizing presence here would test
+      something the file nowhere forces for this pass rather than a real spec
+      gap.

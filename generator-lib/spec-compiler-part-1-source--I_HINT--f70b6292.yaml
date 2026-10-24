@@ -1,0 +1,26 @@
+provenance:
+  fragment_sha256: 7f3796bde6a1ba214ea7c06620cd8165730bb0c84d6cd7facb769edb13711bc5
+  quote_sha: f70b6292de542dbd
+  spec_hash: 6ca9f9b3696b0883
+  unit: seg-fabd5ca42114b495
+reading:
+  fit: extends
+  governing_quote: ''
+  judged_sha: 75c94a3c9f7a8375
+  note: The passage says only that loops or loop nests may be marked with parallel
+    intent; it says nothing about a two-identical-counted-loop function with exactly
+    one loop marked, which is the generator's structural input shape rather than
+    an invented documented condition.
+  resolution: scopes_generator
+  source: quote_fit
+  suggested_quote: ''
+statement:
+  id: I_HINT
+  path: docs/spec-compiler-part-1-source.md
+  quantifier: every generated module
+  side: input
+  source_quote: '**Parallel intent.** Mark loops or loop nests as parallel, temporal,
+    spatial, vector-like, or reduction-like.'
+  text: a variant puts two structurally identical counted loops in one function
+    and marks exactly one of them with a Part 1 parallel-intent hint attribute,
+    so the effect of the hint by itself is observable

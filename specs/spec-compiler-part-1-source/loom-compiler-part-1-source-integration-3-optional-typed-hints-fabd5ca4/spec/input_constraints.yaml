@@ -1,0 +1,65 @@
+# Generator constraints: one per formalized INPUT statement. Each
+# `rule` is a VERBATIM excerpt of that statement's own generator
+# (spec/gen/<statement id>.pg composed over spec/base.pg).
+
+constraints:
+
+  - id: IC_S0_UNIT
+    nl: I_S0
+    name: initial-scf-stage-unit
+    rule: "s0_unit: m_disjoint | m_two_inputs | m_inplace | m_reduction | m_shifted | m_tensor | m_fixed_extent | m_dynamic_extent;"
+    note: >-
+      The base variant is m_disjoint: a counted scf.for that loads from %a,
+      computes, and stores to the distinct buffer %out, with no iter_args and no
+      op result. The other alternatives keep the module counted and S0-shaped
+      while spanning the population the pipeline must accept (two source
+      buffers, an in-place elementwise body, a carried accumulator, a
+      loop-carried memory dependence, a tensor-valued loop, and both a
+      compile-time fixed extent and a dynamic function-argument extent). Part 1
+      states no precise SCF loop-form condition and does not fix the carrier
+      callable, so both the func.func carrier and the loop shape are structural;
+      each func.func is a genuinely standard-MLIR-native callable holding the
+      scf.for, not a mirror of an imported llvm.func.
+    example: |
+      func.func @s0_disjoint(%a: memref<?xf32>, %out: memref<?xf32>, %n: index) {
+        %c0 = arith.constant 0 : index
+        %c1 = arith.constant 1 : index
+        scf.for %i = %c0 to %n step %c1 {
+          %x = memref.load %a[%i] : memref<?xf32>
+          %y = arith.mulf %x, %x : f32
+          memref.store %y, %out[%i] : memref<?xf32>
+        }
+        return
+      }
+
+  - id: IC_HINT_MARKED_TWIN
+    nl: I_HINT
+    name: one-hinted-loop-of-an-identical-pair
+    rule: "'  }) {loom.parallel_intent = \"parallel\"} : (index, index, index) -> ()\\n'"
+    note: >-
+      m_hint_pair emits both loops from the same generic-form fragment, so they
+      agree operation for operation, operand for operand and type for type; the
+      quoted line is the only difference between them, the Part 1 parallel-intent
+      hint on the first loop. The documentation names no attribute spelling for
+      the hint, so `loom.parallel_intent = "parallel"` is a concrete stand-in for
+      the marking the segment describes.
+    example: |
+      func.func @s0_hint_pair(%a: memref<?xf32>, %out: memref<?xf32>, %n: index) {
+        %c0 = arith.constant 0 : index
+        %c1 = arith.constant 1 : index
+        "scf.for"(%c0, %n, %c1) ({
+        ^bb0(%i: index):
+          %x = memref.load %a[%i] : memref<?xf32>
+          %y = arith.mulf %x, %x : f32
+          memref.store %y, %out[%i] : memref<?xf32>
+          "scf.yield"() : () -> ()
+        }) {loom.parallel_intent = "parallel"} : (index, index, index) -> ()
+        "scf.for"(%c0, %n, %c1) ({
+        ^bb0(%j: index):
+          %x = memref.load %a[%j] : memref<?xf32>
+          %y = arith.mulf %x, %x : f32
+          memref.store %y, %out[%j] : memref<?xf32>
+          "scf.yield"() : () -> ()
+        }) : (index, index, index) -> ()
+        return
+      }

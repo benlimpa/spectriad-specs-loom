@@ -1,0 +1,30 @@
+provenance:
+  fragment_sha256: 4c5719dbe2919d571c6ce7ed605a3ebf7dae3d7dea17dfbf032e9be9e968f81c
+  quote_sha: a687a8e2deaeab8d
+  spec_hash: 6ca9f9b3696b0883
+  unit: seg-fabd5ca42114b495
+reading:
+  fit: extends
+  governing_quote: ''
+  judged_sha: 0e2d19a91c46a6c8
+  note: The passage names initial SCF-stage MLIR as the form hints are preserved
+    in but says nothing about a counted scf.for loop or the enumerated carrier
+    and loop-body shapes, which the statement adds as the sampled input space
+    rather than as documented conditions.
+  resolution: scopes_generator
+  source: quote_fit
+  suggested_quote: ''
+statement:
+  id: I_S0
+  path: docs/spec-compiler-part-1-source.md
+  quantifier: every generated module
+  side: input
+  source_quote: It emits LLVM IR and any available typed hints that the mechanical
+    LLVM-to-SCF raising pipeline can preserve in initial SCF-stage MLIR.
+  text: every generated module is initial SCF-stage MLIR - the form the mechanical
+    LLVM-to-SCF raising pipeline preserves typed hints in - carrying a counted
+    scf.for loop for this scf.for-to-scf.forall profile to act on; the carrier
+    callable and the particular loop-body forms the population spans (effect-form
+    storing to a distinct buffer, two-input, in-place, carried-accumulator, loop-carried-dependence,
+    tensor-valued, and fixed- versus dynamic-extent) are structural choices the
+    documentation does not fix
