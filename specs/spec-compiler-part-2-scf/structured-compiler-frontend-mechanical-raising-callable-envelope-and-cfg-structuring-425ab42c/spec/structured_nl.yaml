@@ -1,0 +1,54 @@
+statements:
+  - id: s1
+    side: input
+    quantifier: for every generated module
+    text: >-
+      the input is a lift-owned exit scaffold: a func.func carrying one
+      scf.while whose scf.condition publishes a result operand through a
+      value defined outside and dominating the loop (%pub, produced before
+      the loop and forwarded as the loop's published result)
+    path: docs/spec-compiler-part-2-scf.md
+    source_quote: "The lift-owned exit scaffold may publish a `scf.while` result through a value defined outside and dominating the loop."
+
+  - id: s2
+    side: output
+    quantifier: for every observed pair
+    generator: s1
+    text: >-
+      mechanical raising projects the published scf.while result directly
+      to the exact published SSA value: the downstream consumer of that
+      result reads the published value itself, not the loop result
+    path: docs/spec-compiler-part-2-scf.md
+    source_quote: "Mechanical raising projects that result directly to the exact published SSA value"
+
+  - id: s3
+    side: output
+    quantifier: for every observed pair
+    generator: s1
+    text: >-
+      the projection retains the loop and its control effects: the
+      scf.while, its scf.condition exit and its scf.yield backedge all
+      remain in the output
+    path: docs/spec-compiler-part-2-scf.md
+    source_quote: "while retaining the loop and its control effects"
+
+  - id: s4
+    side: input
+    quantifier: for every generated module
+    text: >-
+      the published value ranges equally over defined, poison, and undef
+      values, so the same exit-scaffold projection is exercised on each
+      kind of published SSA value
+    path: docs/spec-compiler-part-2-scf.md
+    source_quote: "This rule applies equally to defined, poison, and undef values"
+
+  - id: s5
+    side: output
+    quantifier: for every observed pair whose published value is exceptional
+    generator: s4
+    text: >-
+      raising never substitutes an ordinary constant for an exceptional
+      published value: a poison or undef published value survives the
+      projection rather than being replaced by an ordinary constant
+    path: docs/spec-compiler-part-2-scf.md
+    source_quote: "it never substitutes an ordinary constant for an exceptional value"

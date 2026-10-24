@@ -1,0 +1,51 @@
+{
+  "frozen_at": 1787691356.0887272,
+  "intent_sha256": "64a858776b02f5640064e25fb008e5d8364db9574a7f91f41cd086b8f0298022",
+  "schema": 2,
+  "source": "docs",
+  "source_file": "sources/docs.md",
+  "source_sha256": "d0a8090371202d961aa3811e0517417a4ba8fe0632c1e18dfed34ec35a73e441",
+  "statements": [
+    {
+      "id": "s1",
+      "path": "docs/spec-compiler-part-2-scf.md",
+      "quantifier": "for every generated module",
+      "side": "input",
+      "source_quote": "The lift-owned exit scaffold may publish a `scf.while` result through a value defined outside and dominating the loop.",
+      "text": "the input is a lift-owned exit scaffold: a func.func carrying one scf.while whose scf.condition publishes a result operand through a value defined outside and dominating the loop (%pub, produced before the loop and forwarded as the loop's published result)"
+    },
+    {
+      "id": "s2",
+      "path": "docs/spec-compiler-part-2-scf.md",
+      "quantifier": "for every observed pair",
+      "side": "output",
+      "source_quote": "Mechanical raising projects that result directly to the exact published SSA value",
+      "text": "mechanical raising projects the published scf.while result directly to the exact published SSA value: the downstream consumer of that result reads the published value itself, not the loop result"
+    },
+    {
+      "id": "s3",
+      "path": "docs/spec-compiler-part-2-scf.md",
+      "quantifier": "for every observed pair",
+      "side": "output",
+      "source_quote": "while retaining the loop and its control effects",
+      "text": "the projection retains the loop and its control effects: the scf.while, its scf.condition exit and its scf.yield backedge all remain in the output"
+    },
+    {
+      "id": "s4",
+      "path": "docs/spec-compiler-part-2-scf.md",
+      "quantifier": "for every generated module",
+      "side": "input",
+      "source_quote": "This rule applies equally to defined, poison, and undef values",
+      "text": "the published value ranges equally over defined, poison, and undef values, so the same exit-scaffold projection is exercised on each kind of published SSA value"
+    },
+    {
+      "id": "s5",
+      "path": "docs/spec-compiler-part-2-scf.md",
+      "quantifier": "for every observed pair whose published value is exceptional",
+      "side": "output",
+      "source_quote": "it never substitutes an ordinary constant for an exceptional value",
+      "text": "raising never substitutes an ordinary constant for an exceptional published value: a poison or undef published value survives the projection rather than being replaced by an ordinary constant"
+    }
+  ],
+  "unit": "seg-425ab42c69a57bf6"
+}
